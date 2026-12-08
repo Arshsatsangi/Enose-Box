@@ -1,0 +1,2150 @@
+<!doctype html>
+<html lang="en" data-theme="art-nouveau">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI E-NOSE: Smart Quality Decision</title>
+<style>
+:root{
+  --bg:#07122b;
+  --bg-pattern:none;
+  --panel:#0d1d42;
+  --panel-alt:#0a1736;
+  --line:#24427d;
+  --ink:#eef4ff;
+  --dim:#9fb4dc;
+  --a:#35d07f;
+  --b:#ffa726;
+  --bad:#ff6b5e;
+  --accent:#2b65d9;
+  --accent-ink:#ffffff;
+  --border-w:2px;
+  --radius:12px;
+  --shadow:0 8px 24px rgba(0,0,0,0.32);
+  --inset-shadow:none;
+  --radar-grid:#24427d;
+  --radar-ref:#eef4ff;
+  --radar-fill-opacity:0.22;
+  --font-head:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-body:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"SF Mono","Cascadia Mono","Consolas",ui-monospace,monospace;
+  --banner-fake-bg:#ff6b5e;
+  --banner-fake-ink:#07122b;
+}
+
+/* 1. Skeuomorphism */
+[data-theme="skeuomorphism"]{
+  --bg:#1d2228;
+  --bg-pattern:repeating-linear-gradient(180deg,rgba(255,255,255,0.025) 0 1px,transparent 1px 3px),linear-gradient(180deg,#252b33,#161a1f);
+  --panel:linear-gradient(180deg,#303742 0%,#232830 100%);
+  --panel-alt:#181c22;
+  --line:#4a5462;
+  --ink:#f1f5f9;
+  --dim:#b5c0ce;
+  --a:#3ce087;
+  --b:#ffae34;
+  --bad:#ff6b5e;
+  --accent:#3b7ddd;
+  --accent-ink:#ffffff;
+  --border-w:2px;
+  --radius:10px;
+  --shadow:0 8px 18px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.22);
+  --inset-shadow:inset 0 2px 6px rgba(0,0,0,0.65),0 1px 0 rgba(255,255,255,0.08);
+  --radar-grid:#445060;
+  --radar-ref:#f1f5f9;
+  --font-head:"Helvetica Neue","Segoe UI",sans-serif;
+  --font-body:"Helvetica Neue","Segoe UI",sans-serif;
+}
+
+/* 2. Neumorphism */
+[data-theme="neumorphism"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#e2e8f0;
+  --bg-pattern:none;
+  --panel:#e2e8f0;
+  --panel-alt:#d8e0eb;
+  --line:#cbd5e1;
+  --ink:#1e293b;
+  --dim:#475569;
+  --a:#0f9f5c;
+  --b:#d97706;
+  --bad:#dc2626;
+  --accent:#2563eb;
+  --accent-ink:#ffffff;
+  --border-w:1px;
+  --radius:18px;
+  --shadow:8px 8px 18px #c1cad6,-8px -8px 18px #ffffff;
+  --inset-shadow:inset 4px 4px 8px #c5ceda,inset -4px -4px 8px #ffffff;
+  --radar-grid:#b8c4d4;
+  --radar-ref:#334155;
+  --radar-fill-opacity:0.24;
+}
+
+/* 3. Art Nouveau */
+[data-theme="art-nouveau"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#f2ecdc;
+  --bg-pattern:radial-gradient(circle at 12% 15%,rgba(164,126,62,0.12),transparent 42%),radial-gradient(circle at 88% 82%,rgba(34,74,58,0.10),transparent 45%);
+  --panel:#faf5e8;
+  --panel-alt:#ede4ce;
+  --line:#9c7a44;
+  --ink:#1b3328;
+  --dim:#4a5d4e;
+  --a:#1e7a52;
+  --b:#c46a18;
+  --bad:#b82e28;
+  --accent:#265944;
+  --accent-ink:#faf5e8;
+  --border-w:2px;
+  --radius:22px 6px 22px 6px;
+  --shadow:0 6px 20px rgba(48,38,20,0.14);
+  --inset-shadow:inset 0 0 0 1px rgba(156,122,68,0.35);
+  --radar-grid:#c7b28a;
+  --radar-ref:#1b3328;
+  --font-head:"Palatino Linotype","Book Antiqua",Georgia,serif;
+  --font-body:Georgia,"Times New Roman",serif;
+}
+
+/* 4. Liquid Chrome */
+[data-theme="liquid-chrome"]{
+  --bg:#0e1218;
+  --bg-pattern:radial-gradient(ellipse at 20% 0%,rgba(195,215,240,0.16),transparent 50%),radial-gradient(ellipse at 85% 95%,rgba(130,170,210,0.14),transparent 48%);
+  --panel:linear-gradient(145deg,#242c37 0%,#141920 52%,#222a35 100%);
+  --panel-alt:#11151b;
+  --line:#8fa1b8;
+  --ink:#f2f6fb;
+  --dim:#b4c2d4;
+  --a:#42e395;
+  --b:#ffb347;
+  --bad:#ff6b6b;
+  --accent:#b8c7da;
+  --accent-ink:#0e1218;
+  --border-w:1.5px;
+  --radius:16px;
+  --shadow:0 10px 28px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.45);
+  --inset-shadow:inset 0 1px 8px rgba(0,0,0,0.6);
+  --radar-grid:#546478;
+  --radar-ref:#e6eef8;
+}
+
+/* 5. De Stijl */
+[data-theme="de-stijl"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#f4f1e8;
+  --bg-pattern:none;
+  --panel:#ffffff;
+  --panel-alt:#f7d02c;
+  --line:#111111;
+  --ink:#111111;
+  --dim:#3a3a3a;
+  --a:#137a43;
+  --b:#d96200;
+  --bad:#d92121;
+  --accent:#1148b8;
+  --accent-ink:#ffffff;
+  --border-w:3px;
+  --radius:0px;
+  --shadow:none;
+  --inset-shadow:none;
+  --radar-grid:#999999;
+  --radar-ref:#111111;
+  --radar-fill-opacity:0.28;
+  --font-head:"Futura","Century Gothic","Trebuchet MS",sans-serif;
+  --font-body:"Trebuchet MS","Segoe UI",sans-serif;
+}
+
+/* 6. Memphis */
+[data-theme="memphis"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#fdf6e2;
+  --bg-pattern:radial-gradient(#2ec4b6 1.6px,transparent 1.6px),radial-gradient(#ff6b6b 1.4px,transparent 1.4px);
+  --panel:#ffffff;
+  --panel-alt:#e8f8f5;
+  --line:#1b1b2f;
+  --ink:#1b1b2f;
+  --dim:#474766;
+  --a:#0ea567;
+  --b:#e06d00;
+  --bad:#e62e4d;
+  --accent:#6c3ce9;
+  --accent-ink:#ffffff;
+  --border-w:3px;
+  --radius:12px;
+  --shadow:5px 5px 0 #2ec4b6;
+  --inset-shadow:none;
+  --radar-grid:#b8b8d0;
+  --radar-ref:#1b1b2f;
+  --radar-fill-opacity:0.26;
+  --font-head:"Trebuchet MS","Avenir Next",sans-serif;
+}
+
+/* 7. Psychedelic */
+[data-theme="psychedelic"]{
+  --bg:#190833;
+  --bg-pattern:radial-gradient(circle at 18% 22%,rgba(255,62,165,0.22),transparent 42%),radial-gradient(circle at 82% 78%,rgba(57,255,136,0.16),transparent 44%);
+  --panel:#250f4a;
+  --panel-alt:#321463;
+  --line:#ff4db8;
+  --ink:#fff7ff;
+  --dim:#e3b8ff;
+  --a:#39ff88;
+  --b:#ffbe0b;
+  --bad:#ff4d6d;
+  --accent:#ff3ea5;
+  --accent-ink:#190833;
+  --border-w:2px;
+  --radius:20px;
+  --shadow:0 8px 24px rgba(10,0,28,0.65);
+  --inset-shadow:none;
+  --radar-grid:#6e36b5;
+  --radar-ref:#fff7ff;
+  --radar-fill-opacity:0.28;
+}
+
+/* 8. Vaporwave */
+[data-theme="vaporwave"]{
+  --bg:#140a26;
+  --bg-pattern:linear-gradient(180deg,rgba(255,94,196,0.14) 0%,rgba(0,240,255,0.06) 100%),linear-gradient(rgba(0,240,255,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.07) 1px,transparent 1px);
+  --panel:#1e1138;
+  --panel-alt:#28174a;
+  --line:#00e5ff;
+  --ink:#f7f4ff;
+  --dim:#c7b8f5;
+  --a:#38f2a8;
+  --b:#ffb74d;
+  --bad:#ff4f8b;
+  --accent:#ff5ec4;
+  --accent-ink:#140a26;
+  --border-w:2px;
+  --radius:6px;
+  --shadow:0 6px 20px rgba(0,0,0,0.55);
+  --inset-shadow:none;
+  --radar-grid:#4d2e82;
+  --radar-ref:#00e5ff;
+  --font-head:"Courier New",ui-monospace,monospace;
+}
+
+/* 9. Steampunk */
+[data-theme="steampunk"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#18110b;
+  --bg-pattern:radial-gradient(circle at 50% 0%,rgba(205,138,52,0.14),transparent 60%);
+  --panel:#261b12;
+  --panel-alt:#1e150e;
+  --line:#b87d35;
+  --ink:#f6ebd6;
+  --dim:#d3b892;
+  --a:#52c77d;
+  --b:#f09c38;
+  --bad:#e65445;
+  --accent:#b87d35;
+  --accent-ink:#18110b;
+  --border-w:2px;
+  --radius:8px;
+  --shadow:0 8px 22px rgba(0,0,0,0.6),inset 0 0 0 1px rgba(240,180,90,0.22);
+  --inset-shadow:inset 0 2px 6px rgba(0,0,0,0.55);
+  --radar-grid:#5c4224;
+  --radar-ref:#f6ebd6;
+  --font-head:Georgia,"Palatino Linotype",serif;
+  --font-body:Georgia,"Times New Roman",serif;
+}
+
+/* 10. Grunge */
+[data-theme="grunge"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#1a1a16;
+  --bg-pattern:repeating-linear-gradient(45deg,rgba(255,255,255,0.015) 0 2px,transparent 2px 7px);
+  --panel:#25241e;
+  --panel-alt:#1e1d18;
+  --line:#6e6853;
+  --ink:#ece6d4;
+  --dim:#bab299;
+  --a:#69c979;
+  --b:#e89b2d;
+  --bad:#e05347;
+  --accent:#a38f48;
+  --accent-ink:#141410;
+  --border-w:2px;
+  --radius:3px;
+  --shadow:4px 5px 0 rgba(0,0,0,0.55);
+  --inset-shadow:inset 0 0 18px rgba(0,0,0,0.45);
+  --radar-grid:#4d493a;
+  --radar-ref:#ece6d4;
+  --font-head:"Courier New","Lucida Console",monospace;
+}
+
+/* 11. Paper Cutout */
+[data-theme="paper-cutout"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#efe7da;
+  --bg-pattern:none;
+  --panel:#fcf9f2;
+  --panel-alt:#e5dac7;
+  --line:#c8baa2;
+  --ink:#26211b;
+  --dim:#5c5244;
+  --a:#1b8554;
+  --b:#cf6810;
+  --bad:#c92d26;
+  --accent:#2b5c8f;
+  --accent-ink:#ffffff;
+  --border-w:1px;
+  --radius:10px;
+  --shadow:0 8px 16px rgba(68,52,32,0.16),0 2px 4px rgba(68,52,32,0.12);
+  --inset-shadow:none;
+  --radar-grid:#cfc2ac;
+  --radar-ref:#26211b;
+  --radar-fill-opacity:0.25;
+}
+
+/* 12. Glitch */
+[data-theme="glitch"]{
+  --bg:#06070a;
+  --bg-pattern:repeating-linear-gradient(0deg,rgba(255,255,255,0.03) 0 1px,transparent 1px 4px);
+  --panel:#0c0f15;
+  --panel-alt:#121722;
+  --line:#00f0d0;
+  --ink:#f2f7ff;
+  --dim:#9cb3c9;
+  --a:#00f0a0;
+  --b:#ffaa2b;
+  --bad:#ff2a6d;
+  --accent:#00f0d0;
+  --accent-ink:#06070a;
+  --border-w:2px;
+  --radius:2px;
+  --shadow:-3px 0 0 rgba(255,42,109,0.55),3px 0 0 rgba(0,240,208,0.55);
+  --inset-shadow:none;
+  --radar-grid:#243547;
+  --radar-ref:#ffffff;
+  --font-head:"SF Mono","Courier New",monospace;
+  --font-body:"SF Mono","Courier New",monospace;
+}
+
+/* 13. Anti-design */
+[data-theme="anti-design"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#f4ff47;
+  --bg-pattern:none;
+  --panel:#ffffff;
+  --panel-alt:#e8e8e8;
+  --line:#000000;
+  --ink:#000000;
+  --dim:#262626;
+  --a:#007a3d;
+  --b:#c94e00;
+  --bad:#d90024;
+  --accent:#0000ff;
+  --accent-ink:#ffffff;
+  --border-w:3px;
+  --radius:0px;
+  --shadow:6px 6px 0 #000000;
+  --inset-shadow:none;
+  --radar-grid:#999999;
+  --radar-ref:#000000;
+  --radar-fill-opacity:0.30;
+  --font-head:"Times New Roman",Times,serif;
+  --font-body:Arial,Helvetica,sans-serif;
+}
+
+/* 14. 3D Inflated */
+[data-theme="3d-inflated"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#e9efff;
+  --bg-pattern:radial-gradient(circle at 15% 15%,#ffffff,transparent 45%);
+  --panel:linear-gradient(160deg,#ffffff 0%,#e2ebff 100%);
+  --panel-alt:#dce6ff;
+  --line:#b8c8f2;
+  --ink:#182442;
+  --dim:#47577d;
+  --a:#12995a;
+  --b:#d67206;
+  --bad:#d92938;
+  --accent:#3b66f5;
+  --accent-ink:#ffffff;
+  --border-w:2px;
+  --radius:26px;
+  --shadow:0 12px 24px rgba(59,102,245,0.16),inset 0 4px 8px rgba(255,255,255,0.95),inset 0 -4px 8px rgba(130,155,220,0.28);
+  --inset-shadow:inset 0 3px 6px rgba(100,125,190,0.22);
+  --radar-grid:#b4c4eb;
+  --radar-ref:#182442;
+  --radar-fill-opacity:0.26;
+}
+
+/* 15. Isometric */
+[data-theme="isometric"]{
+  --bg:#0b192c;
+  --bg-pattern:linear-gradient(30deg,rgba(76,175,240,0.08) 12%,transparent 12.5%,transparent 87%,rgba(76,175,240,0.08) 87.5%),linear-gradient(150deg,rgba(76,175,240,0.08) 12%,transparent 12.5%,transparent 87%,rgba(76,175,240,0.08) 87.5%),linear-gradient(60deg,rgba(76,175,240,0.05) 25%,transparent 25.5%,transparent 75%,rgba(76,175,240,0.05) 75%);
+  --panel:#112642;
+  --panel-alt:#0d1f36;
+  --line:#4cb4f0;
+  --ink:#eaf5ff;
+  --dim:#9bc4e6;
+  --a:#38d989;
+  --b:#ffab36;
+  --bad:#ff6659;
+  --accent:#2894d9;
+  --accent-ink:#ffffff;
+  --border-w:2px;
+  --radius:4px;
+  --shadow:6px 6px 0 #1f4f7d;
+  --inset-shadow:none;
+  --radar-grid:#2b5d8c;
+  --radar-ref:#eaf5ff;
+}
+
+/* 16. Ukiyo-e */
+[data-theme="ukiyo-e"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#efe4cc;
+  --bg-pattern:radial-gradient(circle at 90% 10%,rgba(200,62,43,0.08),transparent 36%);
+  --panel:#f7f0df;
+  --panel-alt:#e5d6b8;
+  --line:#1e3f66;
+  --ink:#182738;
+  --dim:#49596b;
+  --a:#24734d;
+  --b:#c96814;
+  --bad:#c23325;
+  --accent:#1e3f66;
+  --accent-ink:#f7f0df;
+  --border-w:2px;
+  --radius:4px;
+  --shadow:0 4px 0 #8a7b60;
+  --inset-shadow:inset 0 0 0 1px rgba(30,63,102,0.22);
+  --radar-grid:#b8ad96;
+  --radar-ref:#1e3f66;
+  --radar-fill-opacity:0.24;
+  --font-head:Georgia,"Hiragino Mincho ProN",serif;
+  --font-body:Georgia,"Times New Roman",serif;
+}
+
+/* 17. Brutalism */
+[data-theme="brutalism"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#d6d6d0;
+  --bg-pattern:none;
+  --panel:#ffffff;
+  --panel-alt:#e9e9e3;
+  --line:#000000;
+  --ink:#000000;
+  --dim:#2f2f2f;
+  --a:#007d3c;
+  --b:#c75a00;
+  --bad:#d11919;
+  --accent:#000000;
+  --accent-ink:#ffffff;
+  --border-w:3px;
+  --radius:0px;
+  --shadow:5px 5px 0 #000000;
+  --inset-shadow:none;
+  --radar-grid:#999992;
+  --radar-ref:#000000;
+  --radar-fill-opacity:0.28;
+  --font-head:"Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --font-body:Arial,Helvetica,sans-serif;
+}
+
+/* 18. Bauhaus */
+[data-theme="bauhaus"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#f2ede2;
+  --bg-pattern:none;
+  --panel:#faf7f0;
+  --panel-alt:#eae2d1;
+  --line:#161616;
+  --ink:#161616;
+  --dim:#45433e;
+  --a:#147a4b;
+  --b:#d46308;
+  --bad:#cc241d;
+  --accent:#1a4b9c;
+  --accent-ink:#ffffff;
+  --border-w:2px;
+  --radius:2px;
+  --shadow:none;
+  --inset-shadow:none;
+  --radar-grid:#bcb5a6;
+  --radar-ref:#161616;
+  --radar-fill-opacity:0.26;
+  --font-head:"Futura","Avenir Next","Segoe UI",sans-serif;
+}
+
+/* 19. Mid-century Modern */
+[data-theme="mid-century-modern"]{
+  --banner-fake-ink:#ffffff;
+  --bg:#f8f1e1;
+  --bg-pattern:none;
+  --panel:#fffaf0;
+  --panel-alt:#ede0c8;
+  --line:#2f4a46;
+  --ink:#1e2f2d;
+  --dim:#4c615e;
+  --a:#1d805b;
+  --b:#d16c17;
+  --bad:#c43728;
+  --accent:#d16c17;
+  --accent-ink:#ffffff;
+  --border-w:2px;
+  --radius:14px;
+  --shadow:0 4px 12px rgba(40,35,25,0.10);
+  --inset-shadow:none;
+  --radar-grid:#bfb39b;
+  --radar-ref:#1e2f2d;
+  --radar-fill-opacity:0.24;
+  --font-head:"Avenir Next","Gill Sans","Trebuchet MS",sans-serif;
+}
+
+/* Memhis dot size & vaporwave grid size */
+[data-theme="memphis"]{
+  --banner-fake-ink:#ffffff;background-size:28px 28px}
+[data-theme="vaporwave"]{background-size:100% 100%,32px 32px,32px 32px}
+[data-theme="isometric"]{background-size:48px 84px}
+
+*{box-sizing:border-box}
+::selection{background:var(--accent);color:var(--accent-ink)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+
+html,body{min-height:100%}
+body{
+  margin:0;
+  background-color:var(--bg);
+  background-image:var(--bg-pattern);
+  color:var(--ink);
+  font-family:var(--font-body);
+  padding:8px 14px 8px;
+  line-height:1.28;
+}
+
+/* Header */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding-bottom:7px;
+  border-bottom:var(--border-w) solid var(--line);
+}
+.title-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{
+  margin:0;
+  font-family:var(--font-head);
+  font-size:clamp(18px,1.75vw,25px);
+  font-weight:800;
+  letter-spacing:-0.02em;
+  line-height:1.1;
+}
+.mode-tag{
+  font-size:11.5px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1.5px solid var(--line);
+  background:var(--panel-alt);
+  color:var(--dim);
+}
+.mode-tag.warn{border-color:var(--b);color:var(--b)}
+
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.theme-picker{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:var(--panel);
+  border:var(--border-w) solid var(--line);
+  border-radius:var(--radius);
+  padding:2px 6px;
+}
+.theme-picker label{font-size:11.5px;font-weight:700;color:var(--dim);margin-right:2px}
+.theme-picker select{
+  background:var(--panel-alt);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:3px 6px;
+  font-size:12px;
+  font-weight:600;
+  font-family:var(--font-body);
+  cursor:pointer;
+}
+.icon-btn{
+  background:var(--panel-alt);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:3px 7px;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.icon-btn:hover{border-color:var(--accent)}
+
+#banner{
+  padding:4px 10px;
+  border-radius:var(--radius);
+  font-weight:800;
+  font-size:12.5px;
+  letter-spacing:0.04em;
+  border:2px solid var(--a);
+  color:var(--a);
+  background:var(--panel);
+}
+#banner.fake{
+  background:var(--bad);
+  border-color:var(--bad);
+  color:var(--banner-fake-ink);
+}
+
+button{
+  background:var(--accent);
+  color:var(--accent-ink);
+  border:var(--border-w) solid transparent;
+  border-radius:var(--radius);
+  padding:6px 11px;
+  font-size:12.5px;
+  font-weight:700;
+  font-family:var(--font-body);
+  cursor:pointer;
+  transition:transform 140ms ease,filter 140ms ease,border-color 140ms ease;
+}
+button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:0.45;cursor:not-allowed}
+button.soft{
+  background:var(--panel);
+  border:var(--border-w) solid var(--line);
+  color:var(--ink);
+}
+button.danger{
+  background:transparent;
+  border:var(--border-w) solid var(--bad);
+  color:var(--bad);
+}
+button:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:2px;
+}
+
+/* Controls drawer */
+.controls-panel{
+  margin-top:8px;
+  background:var(--panel);
+  border:var(--border-w) solid var(--line);
+  border-radius:var(--radius);
+  padding:8px 10px;
+  box-shadow:var(--shadow);
+  display:none;
+}
+.controls-panel.open{display:block}
+.controls-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.cal-progress-wrap{
+  margin-top:7px;
+  display:none;
+  align-items:center;
+  gap:10px;
+}
+.cal-progress-wrap.active{display:flex}
+.progress-track{
+  flex:1;
+  min-width:160px;
+  height:10px;
+  background:var(--panel-alt);
+  border:1px solid var(--line);
+  border-radius:999px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:var(--a);
+  transition:width 220ms ease;
+}
+.progress-label{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* Status bar */
+.status-strip{
+  margin-top:7px;
+  background:var(--panel);
+  border:var(--border-w) solid var(--line);
+  border-radius:var(--radius);
+  padding:6px 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  box-shadow:var(--shadow);
+}
+#msg{font-size:13.5px;font-weight:600}
+.cal-ages{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+/* Main 3-column compact stage grid */
+.stage-grid{
+  display:grid;
+  grid-template-columns:minmax(250px,0.86fr) minmax(380px,1.26fr) minmax(295px,1.04fr);
+  gap:8px;
+  margin-top:7px;
+  align-items:stretch;
+}
+@media(max-width:1120px){
+  .stage-grid{grid-template-columns:1fr 1.2fr}
+  .col-verdicts{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
+@media(max-width:780px){
+  .stage-grid{grid-template-columns:1fr}
+  .col-verdicts{grid-column:auto;grid-template-columns:1fr}
+}
+
+.col-stack{display:flex;flex-direction:column;gap:8px}
+.card{
+  background:var(--panel);
+  border:var(--border-w) solid var(--line);
+  border-radius:var(--radius);
+  padding:7px 10px;
+  min-width:0;
+  box-shadow:var(--shadow);
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  margin-bottom:5px;
+}
+.card h2{
+  margin:0;
+  font-family:var(--font-head);
+  font-size:clamp(14.5px,1.15vw,17px);
+  font-weight:800;
+  letter-spacing:-0.01em;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:999px;
+  border:1.5px solid var(--line);
+  background:var(--panel-alt);
+  color:var(--dim);
+  white-space:nowrap;
+}
+.badge.ok{border-color:var(--a);color:var(--a)}
+.badge.warn{border-color:var(--b);color:var(--b)}
+.badge.bad{border-color:var(--bad);color:var(--bad)}
+
+.kv-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-top:4px;
+}
+.kv-box{
+  background:var(--panel-alt);
+  border:1px solid var(--line);
+  border-radius:calc(var(--radius) * 0.55);
+  padding:5px 8px;
+  box-shadow:var(--inset-shadow);
+}
+.kv-label{font-size:11px;color:var(--dim);font-weight:600}
+.kv-val{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
+.sub{color:var(--dim);font-size:11.5px;line-height:1.35}
+.cal-detail{margin-top:6px;padding-top:5px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);display:grid;gap:2px}
+
+/* Radar column */
+.radar-legend{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:3px;
+  font-size:12px;
+  font-weight:700;
+}
+.legend-items{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.leg{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:11px;height:11px;border-radius:2px;display:inline-block}
+.swatch-dash{width:15px;height:0;border-top:2px dashed var(--radar-ref);display:inline-block}
+svg{width:100%;height:auto;display:block;overflow:visible}
+.radar-3d-stage{
+  perspective:950px;
+  transform-style:preserve-3d;
+}
+.radar-3d-tilt{
+  transform-style:preserve-3d;
+  transition:transform 260ms ease-out;
+  animation:radarFloat3d 9s ease-in-out infinite;
+  will-change:transform;
+}
+.radar-3d-tilt.small{
+  animation:radarFloat3dSmall 11s ease-in-out infinite;
+}
+.radar-3d-stage:hover .radar-3d-tilt{
+  animation-play-state:paused;
+}
+body.flat-2d .radar-3d-tilt{
+  animation:none !important;
+  transform:none !important;
+}
+@keyframes radarFloat3d{
+  0%,100%{transform:rotateX(15deg) rotateY(-5deg) translateZ(0)}
+  50%{transform:rotateX(20deg) rotateY(5deg) translateZ(4px)}
+}
+@keyframes radarFloat3dSmall{
+  0%,100%{transform:rotateX(13deg) rotateY(-3deg)}
+  50%{transform:rotateX(17deg) rotateY(3deg)}
+}
+@keyframes radarSweepSpin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+@keyframes pulseRing{
+  0%{r:5;opacity:0.9}
+  100%{r:14;opacity:0}
+}
+@keyframes tipPulse{
+  0%,100%{r:3.5;opacity:0.95}
+  50%{r:6;opacity:0.45}
+}
+.radar-sweep{
+  transform-box:view-box;
+  animation:radarSweepSpin 7s linear infinite;
+}
+.abn-pulse{
+  animation:pulseRing 1.6s ease-out infinite;
+}
+.trend-pulse{
+  animation:tipPulse 1.5s ease-in-out infinite;
+}
+#radar-main{max-height:clamp(240px,34vh,340px);margin:0 auto}
+#radar-a,#radar-b{max-height:clamp(145px,21vh,205px);margin:0 auto}
+.trend-card{flex:1;display:flex;flex-direction:column}
+.trend-stage{flex:1;display:flex;align-items:stretch;perspective:900px}
+#trend-svg{width:100%;height:100%;min-height:165px;max-height:240px}
+.radar-caption{
+  margin-top:2px;
+  font-size:11px;
+  color:var(--dim);
+  font-weight:600;
+}
+.small-radars{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+@media(max-width:540px){.small-radars{grid-template-columns:1fr}}
+.small-radar-card h3{margin:0 0 2px;font-family:var(--font-head);font-size:13px;font-weight:800}
+
+/* Verdict cards */
+.verdict-card{transition:border-color 280ms ease,box-shadow 280ms ease,transform 280ms ease}
+.verdict-card.is-ng{
+  animation:ngCardGlow 2.4s ease-in-out infinite;
+}
+.verdict-card.to-ng{
+  animation:ngCardEnter 650ms cubic-bezier(0.22,1,0.36,1),ngCardGlow 2.4s ease-in-out 650ms infinite;
+}
+.verdict-big.ng-pop{
+  animation:ngHeadlinePop 540ms cubic-bezier(0.22,1,0.36,1);
+}
+tr.hi.ng-row-anim td{
+  animation:ngRowFlash 600ms ease-out;
+}
+@keyframes ngCardEnter{
+  0%{transform:scale(0.985);box-shadow:0 0 0 0 rgba(255,107,94,0)}
+  45%{transform:scale(1.022);box-shadow:0 0 0 6px rgba(255,107,94,0.38)}
+  100%{transform:scale(1);box-shadow:var(--shadow)}
+}
+@keyframes ngCardGlow{
+  0%,100%{box-shadow:var(--shadow),0 0 0 0 rgba(255,107,94,0.18)}
+  50%{box-shadow:var(--shadow),0 0 18px 2px rgba(255,107,94,0.32)}
+}
+@keyframes ngHeadlinePop{
+  0%{opacity:0.35;transform:translateX(-8px) scale(0.96)}
+  60%{opacity:1;transform:translateX(2px) scale(1.03)}
+  100%{opacity:1;transform:translateX(0) scale(1)}
+}
+@keyframes ngRowFlash{
+  0%{background:rgba(255,107,94,0.42);transform:translateX(4px)}
+  100%{background:rgba(255,107,94,0.12);transform:translateX(0)}
+}
+@keyframes ngPanelSlide{
+  0%{opacity:0;transform:translateY(10px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.verdict-big{
+  font-family:var(--font-head);
+  font-size:clamp(17px,1.4vw,24px);
+  font-weight:900;
+  line-height:1.05;
+  margin:3px 0 2px;
+  letter-spacing:-0.02em;
+}
+.elec-pass{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  font-weight:800;
+  color:var(--a);
+  background:var(--panel-alt);
+  border:1.5px solid var(--a);
+  border-radius:5px;
+  padding:2px 7px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.elec-pass.fail{
+  color:var(--bad);
+  border-color:var(--bad);
+  background:rgba(255,107,94,0.14);
+}
+.controls-sep{
+  width:1px;
+  height:22px;
+  background:var(--line);
+  margin:0 2px;
+}
+.abn-line{margin:3px 0 1px;font-size:12px;font-weight:700}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11.5px;
+  margin-top:4px;
+  font-variant-numeric:tabular-nums;
+}
+td,th{padding:2px 4px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;font-weight:700}
+th{color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em}
+tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
+
+/* Flow strip inside centre column */
+.flow-steps{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  margin-top:6px;
+}
+@media(max-width:560px){.flow-steps{grid-template-columns:1fr 1fr}}
+.flow-step{
+  position:relative;
+  background:var(--panel-alt);
+  border:var(--border-w) solid var(--line);
+  border-radius:calc(var(--radius) * 0.6);
+  padding:6px 7px;
+  text-align:center;
+  font-weight:800;
+  font-size:12px;
+  color:var(--dim);
+  overflow:hidden;
+  transition:border-color 260ms ease,color 260ms ease,background-color 260ms ease,transform 260ms ease,box-shadow 260ms ease;
+}
+.flow-step::after{
+  content:"";
+  position:absolute;
+  left:0;bottom:0;height:3px;width:0%;
+  background:var(--b);
+  transition:width 420ms ease;
+}
+.flow-step.active{
+  border-color:var(--bad);
+  color:var(--ink);
+  background:rgba(255,107,94,0.20);
+  transform:translateY(-2px);
+  box-shadow:0 4px 12px rgba(255,107,94,0.25);
+}
+.flow-step.active::after{
+  width:100%;
+  background:var(--bad);
+}
+.flow-step.done-step{
+  border-color:var(--b);
+  color:var(--ink);
+  background:rgba(255,167,38,0.12);
+}
+.flow-step.done-step::after{
+  width:100%;
+  background:var(--b);
+}
+.flow-step.ok-active{
+  border-color:var(--a);
+  color:var(--a);
+  background:rgba(53,208,127,0.12);
+}
+.flow-step.ok-active::after{
+  width:100%;
+  background:var(--a);
+}
+.cont-pill{
+  padding:3px 10px;
+  font-size:11.5px;
+  font-weight:800;
+  border-radius:999px;
+  border:1.5px solid var(--a);
+  background:var(--panel-alt);
+  color:var(--a);
+}
+.cont-pill.off{
+  border-color:var(--bad);
+  color:var(--bad);
+  background:rgba(255,107,94,0.14);
+}
+
+/* Bottom NG investigation panel */
+#action-panel{
+  margin-top:7px;
+  display:none;
+  border-color:var(--bad);
+  padding:6px 10px;
+}
+#action-panel.visible{
+  display:block;
+  animation:ngPanelSlide 420ms cubic-bezier(0.22,1,0.36,1);
+}
+.ng-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(160px,1fr));
+  gap:7px;
+  margin-top:4px;
+}
+@media(max-width:980px){.ng-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.ng-grid{grid-template-columns:1fr}}
+.ng-box{
+  background:var(--panel-alt);
+  border:1px solid var(--line);
+  border-radius:calc(var(--radius) * 0.55);
+  padding:5px 7px;
+}
+.ng-box h3{margin:0 0 1px;font-size:11px;color:var(--b);font-weight:800}
+.ng-box p{margin:0;font-size:11px;line-height:1.25;color:var(--ink)}
+
+footer{
+  margin-top:6px;
+  padding-top:5px;
+  border-top:1px solid var(--line);
+  color:var(--dim);
+  font-size:10.5px;
+  line-height:1.3;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-wrap">
+    <h1>AI E-NOSE: Smart Quality Decision</h1>
+    <span id="mode-pill" class="mode-tag">Cross-calibration mode</span>
+  </div>
+  <div class="top-actions">
+    <div class="theme-picker" style="display:none" aria-hidden="true">
+      <label for="theme-select">Theme</label>
+      <button type="button" class="icon-btn" id="theme-prev" title="Previous theme" aria-label="Previous theme">&lsaquo;</button>
+      <select id="theme-select" aria-label="Dashboard theme"></select>
+      <button type="button" class="icon-btn" id="theme-next" title="Next theme" aria-label="Next theme">&rsaquo;</button>
+    </div>
+    <button type="button" class="soft" id="toggle-controls" aria-expanded="false">Controls</button>
+    <div id="banner">CONNECTING...</div>
+  </div>
+</header>
+
+<section id="controls-panel" class="controls-panel" aria-label="Calibration, continuity, and simulation controls">
+  <div class="controls-row">
+    <button type="button" data-cmd="cal_cross" id="btn-cal-cross">Calibrate sensors (empty)</button>
+    <button type="button" data-cmd="cal_ref" id="btn-cal-ref">Set healthy reference</button>
+    <button type="button" data-cmd="quick_cal" id="btn-quick-cal">Quick Calibrate (Clean Air)</button>
+    <button type="button" class="soft" data-cmd="mode_shape" id="btn-mode-shape">Toggle shape fallback</button>
+    <button type="button" class="danger" data-cmd="reset_cal" id="btn-reset-cal">Reset calibration</button>
+    <span class="controls-sep" aria-hidden="true"></span>
+    <button type="button" class="soft" data-cmd="cont_check" id="btn-cont-check">Run continuity check</button>
+    <button type="button" class="soft" data-cmd="cont_a" id="btn-cont-a">Box A Switch: ON</button>
+    <button type="button" class="soft" data-cmd="cont_b" id="btn-cont-b">Box B Switch: ON</button>
+    <button type="button" class="soft" data-cmd="toggle_mock_a" id="btn-mock-a">Box A: Normal Mock</button>
+    <span class="controls-sep" aria-hidden="true"></span>
+    <button type="button" class="soft" data-cmd="toggle_mock_b" id="btn-mock-b">Box B: Mock Data (OFF)</button>
+    <button type="button" data-cmd="mock_b_scan" id="btn-mock-b-scan">Scan Box B (14s)</button>
+    <button type="button" class="soft" data-cmd="mock_b_profile" id="btn-mock-b-profile">Mock Type: NG</button>
+    <label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:var(--border-w) solid var(--line);border-radius:var(--radius);background:var(--panel-alt);font-size:11.5px;font-weight:700;cursor:pointer;" for="mock-b-dur">
+      <span>Scan</span>
+      <select id="mock-b-dur" aria-label="Mock scan duration" style="border:none;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;outline:none;">
+        <option value="7">7s</option>
+        <option value="10">10s</option>
+        <option value="14" selected>14s</option>
+        <option value="20">20s</option>
+      </select>
+    </label>
+    <button type="button" class="soft" data-cmd="simng" id="btn-simng" style="display:none">Sim: toggle NG</button>
+  </div>
+  <div id="cal-progress-wrap" class="cal-progress-wrap">
+    <div class="progress-track"><div id="cal-progress-fill" class="progress-fill"></div></div>
+    <div id="cal-progress-label" class="progress-label">0 / 30</div>
+  </div>
+</section>
+
+<div class="status-strip">
+  <div id="msg">Connecting to dashboard engine...</div>
+  <div id="cal-ages" class="cal-ages">CAL-X: not set | REF: not set</div>
+</div>
+
+<main class="stage-grid">
+  <!-- Left column: Setup status + Quality Workflow -->
+  <section class="col-stack" aria-label="Setup status and workflow">
+    <article class="card" id="setup-a"></article>
+    <article class="card" id="setup-b"></article>
+    <article class="card trend-card">
+      <div class="card-head">
+        <h2>Live Deviation Trend (120 Cycles)</h2>
+        <span id="trend-readout" class="sub" style="font-variant-numeric:tabular-nums">max(f[i] / limit[i])</span>
+      </div>
+      <div class="trend-stage">
+        <svg id="trend-svg" viewBox="0 0 420 200" preserveAspectRatio="none" role="img" aria-label="Rolling 120-cycle trend of maximum deviation ratio per box"></svg>
+      </div>
+    </article>
+  </section>
+
+  <!-- Centre column: Main radar + side-by-side small radars + Quality Workflow -->
+  <section class="col-stack" aria-label="VOC fingerprint radars and workflow">
+    <article class="card">
+      <div class="radar-legend">
+        <h2>VOC Fingerprint Overlay: Box A vs Box B</h2>
+        <div class="legend-items">
+          <span class="leg"><span class="swatch" style="background:var(--a)"></span>Box A (OK)</span>
+          <span class="leg"><span class="swatch" style="background:var(--b)"></span>Box B (NG)</span>
+          <span class="leg"><span class="swatch-dash"></span>Healthy ref (1.0)</span>
+          <button type="button" class="soft" id="btn-3d-toggle" style="padding:2px 7px;font-size:11px">3D: ON</button>
+        </div>
+      </div>
+      <div class="radar-3d-stage">
+        <div class="radar-3d-tilt" id="tilt-main">
+          <svg id="radar-main" viewBox="0 0 400 285" role="img" aria-label="3D animated overlay radar chart of Box A and Box B across channels F1 to F6"></svg>
+        </div>
+      </div>
+      <div class="radar-caption">Edges = VOC response channels (heater steps), not named chemicals. Circles mark abnormal channels.</div>
+    </article>
+
+    <div class="small-radars">
+      <article class="card small-radar-card">
+        <h3 style="color:var(--a)">Box A (OK) vs Limit</h3>
+        <div class="radar-3d-stage">
+          <div class="radar-3d-tilt small">
+            <svg id="radar-a" viewBox="0 0 276 182" role="img" aria-label="3D Box A radar chart with per-step limit ring"></svg>
+          </div>
+        </div>
+      </article>
+      <article class="card small-radar-card">
+        <h3 style="color:var(--b)">Box B (Test) vs Limit</h3>
+        <div class="radar-3d-stage">
+          <div class="radar-3d-tilt small">
+            <svg id="radar-b" viewBox="0 0 276 182" role="img" aria-label="3D Box B radar chart with per-step limit ring"></svg>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="card-head">
+        <h2>Quality Workflow</h2>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <button type="button" class="cont-pill" data-cmd="cont_check" id="btn-cont-quick" title="Click to refresh continuity check">Continuity: ON</button>
+          <span id="flow-status" class="badge">Monitoring</span>
+        </div>
+      </div>
+      <div id="flow-sub" class="sub">Wire continuity ON (connected) on both parts. AI E-Nose flags abnormal VOC off-gassing before shipment.</div>
+      <div class="flow-steps" id="flow-steps">
+        <div class="flow-step" data-step="detect">1. Detect</div>
+        <div class="flow-step" data-step="trace">2. Trace process</div>
+        <div class="flow-step" data-step="correct">3. Correct</div>
+        <div class="flow-step" data-step="prevent">4. Prevent recurrence</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Right column: Verdict cards -->
+  <section class="col-stack col-verdicts" aria-label="Part verdicts">
+    <article class="card verdict-card" id="verdict-a"></article>
+    <article class="card verdict-card" id="verdict-b"></article>
+  </section>
+</main>
+
+<section class="card" id="action-panel" aria-live="polite">
+  <div class="card-head">
+    <h2 style="color:var(--bad)">NG Detected: Hold for Investigation</h2>
+    <span class="badge bad">Abnormal VOC Fingerprint</span>
+  </div>
+  <div class="ng-grid">
+    <div class="ng-box">
+      <h3>Observed</h3>
+      <p id="ng-observed">VOC fingerprint outside healthy range on multiple heater response channels.</p>
+    </div>
+    <div class="ng-box">
+      <h3>Possible cause</h3>
+      <p>Early material degradation, for example heat-shrink overheating or flux residue (not confirmed by this sensor / requires validation).</p>
+    </div>
+    <div class="ng-box">
+      <h3>Action / Prevention</h3>
+      <p>1. Hold part and confirm root cause. 2. Identify affected manufacturing process. 3. Correct process parameters. 4. Revalidate to prevent recurrence.</p>
+    </div>
+    <div class="ng-box">
+      <h3>Process to check</h3>
+      <p>Heat-shrink heating temperature and dwell time (and post-solder cleaning step if applicable).</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>Channel note:</strong> F1 to F6 are VOC response channels (sensor heater steps: 200, 240, 280, 320, 360, 400 &deg;C), not individual chemicals.
+  <strong>Known limits:</strong> Thresholds come from calibration data of one OK part and must be validated on 5 to 10 different OK and NG parts before general accuracy claims. This system detects VOC fingerprint deviation from healthy; it does not identify or quantify individual chemicals, and any process cause is a hypothesis that requires validation. Sensor drift and room conditions can shift results; recalibrate when the setup or room changes.
+</footer>
+
+<script>
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const HEATER_LABELS = [
+  'F1 (200\u00B0C)',
+  'F2 (240\u00B0C)',
+  'F3 (280\u00B0C)',
+  'F4 (320\u00B0C)',
+  'F5 (360\u00B0C)',
+  'F6 (400\u00B0C)'
+];
+
+const THEMES = [
+  { id: 'stage', label: '0. Stage Dark Blue (Default)' },
+  { id: 'skeuomorphism', label: '1. Skeuomorphism' },
+  { id: 'neumorphism', label: '2. Neumorphism' },
+  { id: 'art-nouveau', label: '3. Art Nouveau' },
+  { id: 'liquid-chrome', label: '4. Liquid Chrome' },
+  { id: 'de-stijl', label: '5. De Stijl' },
+  { id: 'memphis', label: '6. Memphis' },
+  { id: 'psychedelic', label: '7. Psychedelic' },
+  { id: 'vaporwave', label: '8. Vaporwave' },
+  { id: 'steampunk', label: '9. Steampunk' },
+  { id: 'grunge', label: '10. Grunge' },
+  { id: 'paper-cutout', label: '11. Paper Cutout' },
+  { id: 'glitch', label: '12. Glitch' },
+  { id: 'anti-design', label: '13. Anti-design' },
+  { id: '3d-inflated', label: '14. 3D Inflated' },
+  { id: 'isometric', label: '15. Isometric' },
+  { id: 'ukiyo-e', label: '16. Ukiyo-e' },
+  { id: 'brutalism', label: '17. Brutalism' },
+  { id: 'bauhaus', label: '18. Bauhaus' },
+  { id: 'mid-century-modern', label: '19. Mid-century Modern' }
+];
+
+const $ = (id) => document.getElementById(id);
+let latestState = null;
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function makeEl(tag, attrs, text) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'className') node.className = v;
+      else node.setAttribute(k, v);
+    }
+  }
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function svgEl(tag, attrs, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  }
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function formatAge(sec) {
+  if (sec === null || sec === undefined) return 'not set';
+  if (sec < 60) return Math.round(sec) + 's ago';
+  if (sec < 3600) return Math.round(sec / 60) + 'm ago';
+  return (sec / 3600).toFixed(1) + 'h ago';
+}
+
+/* ---- Theme locked permanently to Art Nouveau ---- */
+const FIXED_THEME = 'art-nouveau';
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', FIXED_THEME);
+  const sel = $('theme-select');
+  if (sel) sel.value = FIXED_THEME;
+  try { localStorage.setItem('enose_theme', FIXED_THEME); } catch (_) {}
+  if (latestState) renderAll(latestState);
+}
+
+function initThemes() {
+  const sel = $('theme-select');
+  if (sel) {
+    sel.textContent = '';
+    const opt = document.createElement('option');
+    opt.value = FIXED_THEME;
+    opt.textContent = '3. Art Nouveau (Fixed)';
+    sel.appendChild(opt);
+  }
+  applyTheme();
+}
+
+/* ---- 3D Radar & smooth value animation ---- */
+const animDisplay = { a: null, b: null };
+const animTarget = { a: null, b: null };
+let animRafId = null;
+let is3DEnabled = true;
+
+function init3DToggle() {
+  try {
+    const saved3d = localStorage.getItem('enose_3d');
+    if (saved3d === '0') is3DEnabled = false;
+  } catch (_) {}
+  const syncBtn = () => {
+    document.body.classList.toggle('flat-2d', !is3DEnabled);
+    $('btn-3d-toggle').textContent = is3DEnabled ? '3D: ON' : '3D: OFF';
+  };
+  syncBtn();
+  $('btn-3d-toggle').addEventListener('click', () => {
+    is3DEnabled = !is3DEnabled;
+    try { localStorage.setItem('enose_3d', is3DEnabled ? '1' : '0'); } catch (_) {}
+    syncBtn();
+    if (latestState) renderRadarsOnly(latestState);
+  });
+
+  // Subtle interactive pointer tilt on main 3D radar stage
+  const stage = $('tilt-main').parentElement;
+  stage.addEventListener('mousemove', (e) => {
+    if (!is3DEnabled) return;
+    const rect = stage.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    $('tilt-main').style.transform = `rotateX(${(16 - ny * 8).toFixed(1)}deg) rotateY(${(nx * 10).toFixed(1)}deg)`;
+  });
+  stage.addEventListener('mouseleave', () => {
+    $('tilt-main').style.transform = '';
+  });
+}
+
+function polarPoint(cx, cy, radius, i, val, maxVal) {
+  const angle = -Math.PI / 2 + i * (Math.PI / 3);
+  const r = radius * Math.max(0, Math.min(val, maxVal)) / maxVal;
+  return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+}
+
+function polygonPoints(cx, cy, radius, vals, maxVal) {
+  return vals.map((v, i) => polarPoint(cx, cy, radius, i, v, maxVal).map((n) => n.toFixed(1)).join(',')).join(' ');
+}
+
+function drawRadar(svg, opts) {
+  svg.textContent = '';
+  const { cx, cy, r, series, maxLimitVal, labelOffset, fontSize, showEmptyHint, depthY = 10, depthX = 3 } = opts;
+  const gridCol = cssVar('--radar-grid') || '#24427d';
+  const refCol = cssVar('--radar-ref') || '#eef4ff';
+  const inkCol = cssVar('--ink') || '#eef4ff';
+  const dimCol = cssVar('--dim') || '#9fb4dc';
+  const badCol = cssVar('--bad') || '#ff6b5e';
+  const fillOpacity = parseFloat(cssVar('--radar-fill-opacity')) || 0.22;
+  const dX = is3DEnabled ? depthX : 0;
+  const dY = is3DEnabled ? depthY : 0;
+
+  // SVG defs: 3D bevel gradients + sweep gradient
+  const defs = svgEl('defs', null);
+  const uid = svg.id || 'r';
+  const sweepGrad = svgEl('linearGradient', { id: uid + '-sweep', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+  sweepGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': refCol, 'stop-opacity': '0.28' }));
+  sweepGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': refCol, 'stop-opacity': '0' }));
+  defs.appendChild(sweepGrad);
+
+  series.forEach((s, idx) => {
+    const grad = svgEl('linearGradient', { id: uid + '-grad-' + idx, x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+    grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': String(Math.min(0.65, fillOpacity + 0.22)) }));
+    grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': String(Math.max(0.08, fillOpacity - 0.05)) }));
+    defs.appendChild(grad);
+  });
+  svg.appendChild(defs);
+
+  const allVals = [];
+  for (const s of series) {
+    if (s.vals) allVals.push(...s.vals);
+    if (s.limits) allVals.push(...s.limits);
+  }
+  const rawMax = Math.max(2.0, maxLimitVal || 2.0, ...allVals);
+  const maxVal = Math.ceil(rawMax * 2) / 2;
+  const step = maxVal > 3.5 ? 1.0 : 0.5;
+
+  // 3D base floor shadow plane
+  if (is3DEnabled) {
+    svg.appendChild(svgEl('polygon', {
+      points: polygonPoints(cx + dX * 1.4, cy + dY * 1.15, r, Array(6).fill(maxVal), maxVal),
+      fill: gridCol,
+      'fill-opacity': '0.16',
+      stroke: gridCol,
+      'stroke-opacity': '0.35',
+      'stroke-width': 1
+    }));
+  }
+
+  const tickAngle = -Math.PI / 3;
+  for (let g = step; g <= maxVal + 0.001; g += step) {
+    svg.appendChild(svgEl('polygon', {
+      points: polygonPoints(cx, cy, r, Array(6).fill(g), maxVal),
+      fill: 'none',
+      stroke: gridCol,
+      'stroke-width': 1
+    }));
+    const rr = (r * g) / maxVal * 0.866;
+    const tx = cx + rr * Math.cos(tickAngle);
+    const ty = cy + rr * Math.sin(tickAngle);
+    if (r >= 80 || Math.abs(g - Math.round(g)) < 0.01) {
+      svg.appendChild(svgEl('text', {
+        x: tx.toFixed(1),
+        y: (ty + 3).toFixed(1),
+        fill: dimCol,
+        'text-anchor': 'middle',
+        'font-size': Math.max(9.5, fontSize - 3),
+        'font-weight': 700
+      }, g.toFixed(1)));
+    }
+  }
+
+  for (let i = 0; i < 6; i++) {
+    const [x, y] = polarPoint(cx, cy, r, i, maxVal, maxVal);
+    if (is3DEnabled) {
+      svg.appendChild(svgEl('line', {
+        x1: x.toFixed(1), y1: y.toFixed(1),
+        x2: (x + dX * 1.4).toFixed(1), y2: (y + dY * 1.15).toFixed(1),
+        stroke: gridCol, 'stroke-width': 0.9, 'stroke-opacity': '0.45'
+      }));
+    }
+    svg.appendChild(svgEl('line', {
+      x1: cx, y1: cy, x2: x.toFixed(1), y2: y.toFixed(1),
+      stroke: gridCol, 'stroke-width': 1
+    }));
+    const angle = -Math.PI / 2 + i * (Math.PI / 3);
+    const lx = cx + (r + labelOffset) * Math.cos(angle);
+    const ly = cy + (r + labelOffset) * Math.sin(angle) + 4;
+    const anchor = Math.abs(Math.cos(angle)) < 0.25 ? 'middle' : (Math.cos(angle) > 0 ? 'start' : 'end');
+    svg.appendChild(svgEl('text', {
+      x: lx.toFixed(1),
+      y: ly.toFixed(1),
+      fill: inkCol,
+      'text-anchor': anchor,
+      'font-size': fontSize,
+      'font-weight': 700
+    }, HEATER_LABELS[i]));
+  }
+
+  // Animated radar sweep sector
+  const sweepG = svgEl('g', {
+    class: 'radar-sweep',
+    style: `transform-origin:${cx}px ${cy}px`
+  });
+  const [sx1, sy1] = polarPoint(cx, cy, r, 0, maxVal, maxVal);
+  const [sx2, sy2] = polarPoint(cx, cy, r, 0.75, maxVal, maxVal);
+  sweepG.appendChild(svgEl('path', {
+    d: `M ${cx} ${cy} L ${sx1.toFixed(1)} ${sy1.toFixed(1)} A ${r} ${r} 0 0 1 ${sx2.toFixed(1)} ${sy2.toFixed(1)} Z`,
+    fill: `url(#${uid}-sweep)`
+  }));
+  svg.appendChild(sweepG);
+
+  // Healthy reference 1.0 dashed hexagon
+  svg.appendChild(svgEl('polygon', {
+    points: polygonPoints(cx, cy, r, Array(6).fill(1.0), maxVal),
+    fill: 'none',
+    stroke: refCol,
+    'stroke-dasharray': '6 4',
+    'stroke-width': 1.6,
+    'stroke-opacity': 0.85
+  }));
+
+  // Optional per-box limit ring
+  for (const s of series) {
+    if (s.limits) {
+      svg.appendChild(svgEl('polygon', {
+        points: polygonPoints(cx, cy, r, s.limits, maxVal),
+        fill: 'none',
+        stroke: badCol,
+        'stroke-dasharray': '3 3',
+        'stroke-width': 1.5,
+        'stroke-opacity': 0.8
+      }));
+    }
+  }
+
+  // 3D Extruded data polygons + side facets + glowing vertex orbs
+  series.forEach((s, sIdx) => {
+    if (!s.vals) return;
+    const topPts = s.vals.map((v, i) => polarPoint(cx, cy, r, i, v, maxVal));
+    const liftY = is3DEnabled ? (sIdx === 0 ? dY * 0.75 : dY) : 0;
+    const liftX = is3DEnabled ? (sIdx === 0 ? dX * 0.75 : dX) : 0;
+
+    if (is3DEnabled) {
+      // Base footprint
+      svg.appendChild(svgEl('polygon', {
+        points: topPts.map(([px, py]) => `${(px + liftX).toFixed(1)},${(py + liftY).toFixed(1)}`).join(' '),
+        fill: s.color,
+        'fill-opacity': '0.14',
+        stroke: s.color,
+        'stroke-opacity': '0.4',
+        'stroke-width': 1.2
+      }));
+      // Extruded side walls connecting top polygon to base footprint
+      for (let i = 0; i < 6; i++) {
+        const next = (i + 1) % 6;
+        const [x1, y1] = topPts[i];
+        const [x2, y2] = topPts[next];
+        const wallPts = [
+          `${x1.toFixed(1)},${y1.toFixed(1)}`,
+          `${x2.toFixed(1)},${y2.toFixed(1)}`,
+          `${(x2 + liftX).toFixed(1)},${(y2 + liftY).toFixed(1)}`,
+          `${(x1 + liftX).toFixed(1)},${(y1 + liftY).toFixed(1)}`
+        ].join(' ');
+        svg.appendChild(svgEl('polygon', {
+          points: wallPts,
+          fill: s.color,
+          'fill-opacity': (i >= 1 && i <= 3) ? '0.32' : '0.16',
+          stroke: s.color,
+          'stroke-opacity': '0.45',
+          'stroke-width': 0.8
+        }));
+      }
+    }
+
+    // Elevated glossy top surface
+    svg.appendChild(svgEl('polygon', {
+      points: topPts.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' '),
+      fill: `url(#${uid}-grad-${sIdx})`,
+      stroke: s.color,
+      'stroke-width': 2.6,
+      'stroke-linejoin': 'round'
+    }));
+
+    // Vertex nodes + pulsing abnormal markers
+    for (let i = 0; i < 6; i++) {
+      const [vx, vy] = topPts[i];
+      const isHigh = Boolean(s.high && s.high.includes(i + 1));
+      if (isHigh) {
+        svg.appendChild(svgEl('circle', {
+          cx: vx.toFixed(1), cy: vy.toFixed(1), r: 6,
+          fill: 'none', stroke: badCol, 'stroke-width': 2, class: 'abn-pulse'
+        }));
+        svg.appendChild(svgEl('circle', {
+          cx: vx.toFixed(1), cy: vy.toFixed(1), r: fontSize >= 12 ? 6 : 4.8,
+          fill: badCol, stroke: inkCol, 'stroke-width': 1.8
+        }));
+      } else {
+        svg.appendChild(svgEl('circle', {
+          cx: vx.toFixed(1), cy: vy.toFixed(1), r: fontSize >= 12 ? 3.2 : 2.4,
+          fill: s.color, stroke: inkCol, 'stroke-width': 1
+        }));
+      }
+    }
+  });
+
+  // Center pivot orb
+  svg.appendChild(svgEl('circle', {
+    cx, cy, r: 3.5, fill: refCol, 'fill-opacity': '0.85'
+  }));
+
+  if (showEmptyHint && series.every((s) => !s.vals)) {
+    svg.appendChild(svgEl('text', {
+      x: cx,
+      y: cy + 16,
+      fill: dimCol,
+      'text-anchor': 'middle',
+      'font-size': fontSize,
+      'font-weight': 700
+    }, 'Run CAL-X & Set Healthy Reference'));
+  }
+}
+
+function renderRadarsOnly(s) {
+  const aCol = cssVar('--a') || '#35d07f';
+  const bCol = cssVar('--b') || '#ffa726';
+  const maxLim = Math.max(
+    2.0,
+    ...(s.boxes.a.limits || []),
+    ...(s.boxes.b.limits || [])
+  );
+  const fA = animDisplay.a || s.boxes.a.f;
+  const rawFB = animDisplay.b || s.boxes.b.f;
+  const fB = (rawFB && fA)
+    ? rawFB.map((v, i) => Math.max(v, fA[i], 1.0))
+    : (rawFB ? rawFB.map((v) => Math.max(v, 1.0)) : null);
+
+  drawRadar($('radar-main'), {
+    cx: 200, cy: 142, r: 106,
+    labelOffset: 18,
+    fontSize: 11.5,
+    depthX: 4,
+    depthY: 11,
+    maxLimitVal: maxLim,
+    showEmptyHint: true,
+    series: [
+      { vals: fA, high: s.boxes.a.high, color: aCol },
+      { vals: fB, high: s.boxes.b.high, color: bCol }
+    ]
+  });
+
+  drawRadar($('radar-a'), {
+    cx: 138, cy: 91, r: 62,
+    labelOffset: 12,
+    fontSize: 9.5,
+    depthX: 2.5,
+    depthY: 7,
+    maxLimitVal: maxLim,
+    showEmptyHint: false,
+    series: [{ vals: fA, limits: s.boxes.a.limits, high: s.boxes.a.high, color: aCol }]
+  });
+  drawRadar($('radar-b'), {
+    cx: 138, cy: 91, r: 62,
+    labelOffset: 12,
+    fontSize: 9.5,
+    depthX: 2.5,
+    depthY: 7,
+    maxLimitVal: maxLim,
+    showEmptyHint: false,
+    series: [{ vals: fB, limits: s.boxes.b.limits, high: s.boxes.b.high, color: bCol }]
+  });
+}
+
+function stepRadarAnim() {
+  let moving = false;
+  for (const side of ['a', 'b']) {
+    const tgt = animTarget[side];
+    if (!tgt) {
+      animDisplay[side] = null;
+      continue;
+    }
+    if (!animDisplay[side] || animDisplay[side].length !== 6) {
+      animDisplay[side] = tgt.slice();
+      continue;
+    }
+    for (let i = 0; i < 6; i++) {
+      const diff = tgt[i] - animDisplay[side][i];
+      if (Math.abs(diff) > 0.002) {
+        animDisplay[side][i] += diff * 0.22;
+        moving = true;
+      } else {
+        animDisplay[side][i] = tgt[i];
+      }
+    }
+  }
+  if (latestState) renderRadarsOnly(latestState);
+  if (moving) {
+    animRafId = requestAnimationFrame(stepRadarAnim);
+  } else {
+    animRafId = null;
+  }
+}
+
+/* ---- Setup cards (Left column) ---- */
+function renderSetupCard(side, s) {
+  const box = s.boxes[side];
+  const live = box.live;
+  const host = $('setup-' + side);
+  host.textContent = '';
+
+  const head = makeEl('div', { className: 'card-head' });
+  const titleText = side === 'a'
+    ? ('Box A: OK sample' + (box.mocked ? ' (Mock Normal)' : ''))
+    : (s.mockB
+      ? ('Box B: ' + (s.mockBProfile === 'ok' ? 'Demo Sample (OK)' : 'Demo Sample (NG)') + ' [Mock]')
+      : ('Box B: ' + (s.source === 'SIMULATED' && !s.simNg ? 'Test sample (Clean)' : 'NG sample')));
+  const title = makeEl('h2', null, titleText);
+  title.style.color = side === 'a' ? 'var(--a)' : 'var(--b)';
+
+  const sensorOk = Boolean(live && live.ok);
+  const statusBadge = makeEl(
+    'span',
+    { className: 'badge ' + (!sensorOk ? 'bad' : (box.stable ? 'ok' : 'warn')) },
+    !sensorOk ? 'SENSOR NOT READING' : (box.stable ? 'Signal stable' : 'Settling')
+  );
+  head.append(title, statusBadge);
+  host.appendChild(head);
+
+  const kv = makeEl('div', { className: 'kv-grid' });
+  const tBox = makeEl('div', { className: 'kv-box' });
+  tBox.append(
+    makeEl('div', { className: 'kv-label' }, 'Temperature'),
+    makeEl('div', { className: 'kv-val' }, sensorOk ? Number(live.t).toFixed(1) + ' \u00B0C' : '--')
+  );
+  const hBox = makeEl('div', { className: 'kv-box' });
+  hBox.append(
+    makeEl('div', { className: 'kv-label' }, 'Relative Humidity'),
+    makeEl('div', { className: 'kv-val' }, sensorOk ? Number(live.h).toFixed(1) + ' %RH' : '--')
+  );
+  kv.append(tBox, hBox);
+  host.appendChild(kv);
+
+  const detail = makeEl('div', { className: 'cal-detail' });
+  const wireOn = (box.wireConnected !== false);
+  const wireText = wireOn ? 'Continuity: ON' : 'Continuity: OFF';
+  const wireSrc = box.continuitySource === 'hardware' ? ' [ESP32 GPIO 4]' : ' [Manual]';
+  if (side === 'a') {
+    const cx = s.calibration.cross;
+    const rf = s.calibration.ref;
+    detail.append(
+      makeEl('div', null, 'Source: ' + (box.mocked ? 'Normal Mock Reference' : (sensorOk ? 'OK (6 channels active)' : 'Read failed / disconnected'))),
+      makeEl('div', null, 'Wire switch: ' + wireText + wireSrc),
+      makeEl('div', null, 'Cross-cal (CAL-X): ' + (cx.ok ? 'ready (' + formatAge(cx.ageSec) + ')' : 'not calibrated')),
+      makeEl('div', null, 'Healthy ref (REF): ' + (rf.ok ? 'ready (' + formatAge(rf.ageSec) + ', ' + Number(rf.rh).toFixed(1) + '%RH)' : 'not set'))
+    );
+  } else {
+    const liveA = s.boxes.a.live;
+    const rhDiff = (sensorOk && liveA && liveA.ok) ? Math.abs(Number(liveA.h) - Number(live.h)) : null;
+    detail.append(
+      makeEl('div', null, 'Sensor reading: ' + (box.mocked ? 'Conference Mock (6 channels active)' : (sensorOk ? 'OK (6 channels active)' : 'Read failed / disconnected'))),
+      makeEl('div', null, 'Wire switch: ' + wireText + wireSrc),
+      makeEl('div', null, 'Box RH delta |A - B|: ' + (rhDiff !== null ? rhDiff.toFixed(1) + ' %RH (limit 8.0)' : '--')),
+      makeEl('div', null, 'Analysis mode: ' + (s.mode === 'shape' ? 'Shape fallback (less sensitive)' : 'Cross-calibrated (Box A scale)'))
+    );
+  }
+  host.appendChild(detail);
+}
+
+/* ---- Verdict cards (Right column) ---- */
+const prevVerdict = { a: null, b: null };
+
+function renderVerdictCard(side, s) {
+  const box = s.boxes[side];
+  const live = box.live;
+  const host = $('verdict-' + side);
+  const prev = prevVerdict[side];
+  const justBecameNg = prev !== 'NG' && box.verdict === 'NG';
+  prevVerdict[side] = box.verdict;
+  host.textContent = '';
+
+  let verdictText = 'WAITING / SETTLING';
+  let verdictColor = 'var(--dim)';
+  let borderColor = 'var(--line)';
+
+  if (box.verdict === 'OK') {
+    verdictText = 'OK: RELEASE';
+    verdictColor = 'var(--a)';
+    borderColor = 'var(--a)';
+  } else if (box.verdict === 'NG') {
+    verdictText = 'NG: HOLD FOR INVESTIGATION';
+    verdictColor = 'var(--bad)';
+    borderColor = 'var(--bad)';
+  } else if (box.verdict === 'RE-TEST') {
+    verdictText = 'RE-TEST';
+    verdictColor = 'var(--b)';
+    borderColor = 'var(--b)';
+  }
+  host.style.borderColor = borderColor;
+  host.classList.toggle('is-ng', box.verdict === 'NG');
+  if (justBecameNg) {
+    host.classList.remove('to-ng');
+    void host.offsetWidth;
+    host.classList.add('to-ng');
+    setTimeout(() => host.classList.remove('to-ng'), 750);
+  }
+
+  const head = makeEl('div', { className: 'card-head' });
+  const title = makeEl('h2', null, side === 'a' ? 'Box A' : 'Box B');
+  title.style.color = side === 'a' ? 'var(--a)' : 'var(--b)';
+  const wireOn = box.wireConnected !== undefined ? box.wireConnected : (box.continuity !== 'FAIL');
+  const elec = makeEl('button', {
+    type: 'button',
+    className: 'elec-pass' + (wireOn ? '' : ' fail'),
+    title: 'Continuity ON = wire intact | Continuity OFF = wire broken (click to toggle)'
+  }, wireOn ? 'Continuity: ON' : 'Continuity: OFF');
+  elec.addEventListener('click', () => sendCmd('cont_' + side));
+  head.append(title, elec);
+
+  const big = makeEl('div', { className: 'verdict-big' + (justBecameNg ? ' ng-pop' : '') }, verdictText);
+  big.style.color = verdictColor;
+
+  const risingWarn = (box.verdict === 'OK' && box.f && box.f.some((v) => v >= 1.05));
+  const abnStr = (box.high && box.high.length)
+    ? 'Abnormal steps: ' + box.high.map((i) => 'F' + i).join(', ')
+    : (box.verdict === 'OK'
+      ? (risingWarn ? 'Readings rising — monitoring limit (1.15)' : 'Abnormal steps: None (all 6 within limit)')
+      : 'Abnormal steps: --');
+  const abnLine = makeEl('div', { className: 'abn-line' }, abnStr);
+  if (risingWarn) abnLine.style.color = 'var(--b)';
+
+  const noteLine = makeEl('div', { className: 'sub' }, box.note || (
+    box.verdict === 'WAITING / SETTLING'
+      ? 'Waiting for calibration and 6 stable cycles.'
+      : (box.verdict === 'NG' ? 'Multiple VOC channels exceeded healthy thresholds.' : 'Continuous 5-cycle median verification active.')
+  ));
+
+  const tbl = makeEl('table');
+  const thead = makeEl('thead');
+  const hr = makeEl('tr');
+  for (const h of ['Step', 'f value', 'Limit', 'kOhm']) hr.appendChild(makeEl('th', null, h));
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+
+  const tbody = makeEl('tbody');
+  for (let i = 0; i < 6; i++) {
+    const isHi = box.high && box.high.includes(i + 1);
+    const rowCls = isHi ? ('hi' + (justBecameNg ? ' ng-row-anim' : '')) : null;
+    const tr = makeEl('tr', rowCls ? { className: rowCls } : null);
+    const fStr = box.f ? box.f[i].toFixed(2) : '-';
+    const limStr = box.limits ? box.limits[i].toFixed(2) : '-';
+    const gStr = (live && live.ok) ? (live.g[i] / 1000).toFixed(1) : '-';
+    tr.append(
+      makeEl('td', null, 'F' + (i + 1) + ' (' + (200 + i * 40) + '\u00B0C)'),
+      makeEl('td', null, fStr),
+      makeEl('td', null, limStr),
+      makeEl('td', null, gStr)
+    );
+    tbody.appendChild(tr);
+  }
+  tbl.appendChild(tbody);
+
+  host.append(head, big, abnLine, noteLine, tbl);
+}
+
+/* ---- Trend chart (120 cycles of max(f[i]/limit[i])) ---- */
+function renderTrend(s) {
+  const svg = $('trend-svg');
+  svg.textContent = '';
+  const W = 420, H = 200, PAD_L = 40, PAD_R = 14, PAD_T = 14, PAD_B = 22;
+  const pw = W - PAD_L - PAD_R;
+  const ph = H - PAD_T - PAD_B;
+
+  const gridCol = cssVar('--radar-grid') || '#24427d';
+  const dimCol = cssVar('--dim') || '#9fb4dc';
+  const badCol = cssVar('--bad') || '#ff6b5e';
+  const aCol = cssVar('--a') || '#35d07f';
+  const bCol = cssVar('--b') || '#ffa726';
+
+  const defs = svgEl('defs', null);
+  for (const [id, col] of [['ta', aCol], ['tb', bCol]]) {
+    const gr = svgEl('linearGradient', { id, x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+    gr.appendChild(svgEl('stop', { offset: '0%', 'stop-color': col, 'stop-opacity': '0.38' }));
+    gr.appendChild(svgEl('stop', { offset: '100%', 'stop-color': col, 'stop-opacity': '0.03' }));
+    defs.appendChild(gr);
+  }
+  svg.appendChild(defs);
+
+  const limA = s.boxes.a.limits;
+  const limB = s.boxes.b.limits;
+  const scoreSeries = (arr, lims) => {
+    if (!arr || !arr.length || !lims) return [];
+    return arr.map((vec) => Math.max(...vec.map((v, i) => v / lims[i])));
+  };
+  const sA = scoreSeries(s.trend ? s.trend.a : [], limA);
+  const rawSB = scoreSeries(s.trend ? s.trend.b : [], limB);
+  const sB = rawSB.map((v, idx) => Math.max(v, sA[idx] !== undefined ? sA[idx] : 0));
+
+  const maxY = Math.max(1.5, ...sA, ...sB, 1.2) * 1.05;
+  const minY = 0.5;
+  const yPos = (val) => PAD_T + ph - (Math.max(minY, Math.min(val, maxY)) - minY) / (maxY - minY) * ph;
+
+  // Vertical cycle reference gridlines
+  const xMarks = [[0, '-120'], [0.33, '-80'], [0.66, '-40'], [1, 'Now']];
+  for (const [frac, lbl] of xMarks) {
+    const gx = (PAD_L + frac * pw).toFixed(1);
+    svg.appendChild(svgEl('line', {
+      x1: gx, y1: PAD_T, x2: gx, y2: PAD_T + ph,
+      stroke: gridCol, 'stroke-opacity': '0.45', 'stroke-width': 1
+    }));
+    svg.appendChild(svgEl('text', {
+      x: gx, y: H - 5, fill: dimCol,
+      'text-anchor': frac === 1 ? 'end' : (frac === 0 ? 'start' : 'middle'),
+      'font-size': 10.5, 'font-weight': 600
+    }, lbl));
+  }
+
+  // Horizontal value grid lines
+  for (const val of [0.75, 1.0, 1.25, 1.5]) {
+    if (val > maxY) continue;
+    const y = yPos(val).toFixed(1);
+    const isThresh = val === 1.0;
+    svg.appendChild(svgEl('line', {
+      x1: PAD_L, y1: y, x2: W - PAD_R, y2: y,
+      stroke: isThresh ? badCol : gridCol,
+      'stroke-dasharray': isThresh ? '6 4' : 'none',
+      'stroke-width': isThresh ? 1.8 : 1
+    }));
+    svg.appendChild(svgEl('text', {
+      x: PAD_L - 6, y: Number(y) + 4,
+      fill: isThresh ? badCol : dimCol,
+      'text-anchor': 'end',
+      'font-size': 11,
+      'font-weight': isThresh ? 800 : 600
+    }, val.toFixed(2)));
+  }
+
+  const drawRibbon = (vals, col, gradId) => {
+    if (!vals.length) return;
+    const denom = Math.max(1, vals.length - 1);
+    const pts = vals.map((v, i) => [
+      PAD_L + (vals.length === 1 ? pw : (i / denom) * pw),
+      yPos(v)
+    ]);
+    const lineD = pts.map(([x, y], i) => (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1)).join(' ');
+    const baseY = (PAD_T + ph).toFixed(1);
+    const areaD = `${lineD} L ${pts[pts.length - 1][0].toFixed(1)} ${baseY} L ${pts[0][0].toFixed(1)} ${baseY} Z`;
+
+    if (is3DEnabled) {
+      const shadowD = pts.map(([x, y], i) => (i === 0 ? 'M' : 'L') + (x + 2.5).toFixed(1) + ' ' + (y + 5.5).toFixed(1)).join(' ');
+      svg.appendChild(svgEl('path', {
+        d: shadowD, fill: 'none', stroke: col, 'stroke-opacity': '0.28', 'stroke-width': 4.2, 'stroke-linejoin': 'round'
+      }));
+    }
+    svg.appendChild(svgEl('path', {
+      d: areaD, fill: `url(#${gradId})`
+    }));
+    svg.appendChild(svgEl('path', {
+      d: lineD, fill: 'none', stroke: col, 'stroke-width': 2.8, 'stroke-linejoin': 'round'
+    }));
+    const [lx, ly] = pts[pts.length - 1];
+    svg.appendChild(svgEl('circle', {
+      cx: lx.toFixed(1), cy: ly.toFixed(1), r: 5, fill: col, 'fill-opacity': '0.45', class: 'trend-pulse'
+    }));
+    svg.appendChild(svgEl('circle', {
+      cx: lx.toFixed(1), cy: ly.toFixed(1), r: 3.4, fill: col
+    }));
+  };
+
+  drawRibbon(sA, aCol, 'ta');
+  drawRibbon(sB, bCol, 'tb');
+
+  if (!sA.length && !sB.length) {
+    svg.appendChild(svgEl('text', {
+      x: PAD_L + pw / 2, y: PAD_T + ph / 2 + 4,
+      fill: dimCol, 'text-anchor': 'middle', 'font-size': 12
+    }, 'Trend fills once calibration is active'));
+  }
+
+  const lastA = sA.length ? sA[sA.length - 1].toFixed(2) : '--';
+  const lastB = sB.length ? sB[sB.length - 1].toFixed(2) : '--';
+  $('trend-readout').textContent = 'Box A: ' + lastA + '  |  Box B: ' + lastB + '  (>1.00 = over limit)';
+}
+
+/* ---- Main render ---- */
+function renderAll(s) {
+  latestState = s;
+
+  // Banner
+  const banner = $('banner');
+  const stale = s.age === null || s.age > 15;
+  if (s.mockB) {
+    const durSec = s.mockBScanSec || 14;
+    const elapSec = Math.min(durSec, Math.floor((s.mockBElapsedSec || 0) + 1));
+    banner.textContent = s.mockBScanning
+      ? ('MOCK SCAN ' + elapSec + '/' + durSec + 's')
+      : 'MOCK DATA (DEMO)';
+    banner.className = '';
+  } else {
+    if (s.source === 'LIVE') {
+      banner.textContent = stale ? 'NO SENSOR DATA' : (s.mockA ? 'LIVE B \u00B7 MOCK A' : 'LIVE DATA');
+    } else {
+      banner.textContent = s.source + (s.mockA ? ' \u00B7 MOCK A' : ' DATA');
+    }
+    banner.className = (s.source !== 'LIVE' || stale) ? 'fake' : '';
+  }
+
+  // Mode tag
+  const modePill = $('mode-pill');
+  if (s.mode === 'shape') {
+    modePill.textContent = 'Shape mode, less sensitive';
+    modePill.className = 'mode-tag warn';
+  } else {
+    modePill.textContent = 'Cross-calibration mode';
+    modePill.className = 'mode-tag';
+  }
+
+  // Controls & calibration progress
+  const simBtn = $('btn-simng');
+  simBtn.style.display = s.source === 'SIMULATED' ? '' : 'none';
+  simBtn.textContent = s.simNg ? 'Sim: NG active (click for clean)' : 'Sim: toggle NG';
+  $('btn-mode-shape').textContent = s.mode === 'shape' ? 'Switch to cross-cal mode' : 'Use shape fallback mode';
+
+  const contA = (s.boxes.a && s.boxes.a.continuity) || 'PASS';
+  const contB = (s.boxes.b && s.boxes.b.continuity) || 'PASS';
+  $('btn-cont-a').textContent = 'Box A Continuity: ' + (contA === 'PASS' ? 'ON' : 'OFF');
+  $('btn-cont-a').className = contA === 'FAIL' ? 'danger' : 'soft';
+  $('btn-cont-b').textContent = 'Box B Continuity: ' + (contB === 'PASS' ? 'ON' : 'OFF');
+  $('btn-cont-b').className = contB === 'FAIL' ? 'danger' : 'soft';
+  $('btn-mock-a').textContent = s.mockA ? 'Box A: Normal Mock (ON)' : 'Box A: Sensor / Stream';
+
+  const mockBBtn = $('btn-mock-b');
+  mockBBtn.textContent = s.mockB ? 'Box B: Mock Data (ON)' : 'Box B: Mock Data (OFF)';
+  mockBBtn.className = s.mockB ? '' : 'soft';
+
+  const durSec = s.mockBScanSec || 14;
+  const scanBtn = $('btn-mock-b-scan');
+  if (s.mockB && s.mockBScanning) {
+    const elapSec = Math.min(durSec, Math.floor((s.mockBElapsedSec || 0) + 1));
+    scanBtn.textContent = 'Scanning (' + elapSec + '/' + durSec + 's)';
+  } else {
+    scanBtn.textContent = 'Scan Box B (' + durSec + 's)';
+  }
+  const profBtn = $('btn-mock-b-profile');
+  profBtn.textContent = 'Mock Type: ' + (s.mockBProfile === 'ok' ? 'OK' : 'NG');
+  const durSel = $('mock-b-dur');
+  if (durSel && document.activeElement !== durSel && String(durSec) !== durSel.value) {
+    durSel.value = String(durSec);
+  }
+
+  // Continuity check quick pill in Quality Workflow: shows ON if wired, OFF if broken
+  const allContOk = contA === 'PASS' && contB === 'PASS';
+  const contQuick = $('btn-cont-quick');
+  contQuick.textContent = allContOk ? 'Continuity: ON' : 'Continuity: OFF';
+  contQuick.className = 'cont-pill' + (allContOk ? '' : ' off');
+
+  const cap = s.calibrating;
+  const progWrap = $('cal-progress-wrap');
+  const busy = Boolean(cap);
+  $('btn-cal-cross').disabled = busy;
+  $('btn-cal-ref').disabled = busy;
+  $('btn-quick-cal').disabled = busy;
+  if (cap) {
+    $('controls-panel').classList.add('open');
+    progWrap.classList.add('active');
+    const pct = Math.min(100, Math.round((cap[1] / Math.max(1, cap[2])) * 100));
+    $('cal-progress-fill').style.width = pct + '%';
+    $('cal-progress-label').textContent = (cap[0] === 'cross' ? 'CAL-X ' : 'REF ') + cap[1] + ' / ' + cap[2];
+  } else {
+    progWrap.classList.remove('active');
+  }
+
+  // Status bar
+  $('msg').textContent = s.message || 'Running';
+  const cx = s.calibration.cross;
+  const rf = s.calibration.ref;
+  $('cal-ages').textContent =
+    'CAL-X: ' + (cx.ok ? formatAge(cx.ageSec) : 'missing') +
+    '  |  REF: ' + (rf.ok ? formatAge(rf.ageSec) : 'missing');
+
+  // Setup + Verdict cards
+  renderSetupCard('a', s);
+  renderSetupCard('b', s);
+  renderVerdictCard('a', s);
+  renderVerdictCard('b', s);
+
+  // Smoothly animate 3D radars toward latest f vectors (Part B floored at ideal Part A)
+  animTarget.a = s.boxes.a.f ? s.boxes.a.f.slice() : null;
+  animTarget.b = s.boxes.b.f
+    ? s.boxes.b.f.map((v, i) => Math.max(v, (animTarget.a && animTarget.a[i]) ? animTarget.a[i] : 1.0, 1.0))
+    : null;
+  if (!animRafId) {
+    animRafId = requestAnimationFrame(stepRadarAnim);
+  } else {
+    renderRadarsOnly(s);
+  }
+
+  // Process flow + bottom NG panel
+  const anyNg = ['a', 'b'].some((k) => s.boxes[k].verdict === 'NG');
+  const anyOk = ['a', 'b'].every((k) => s.boxes[k].verdict === 'OK');
+  const contFailSides = ['a', 'b'].filter((k) => s.boxes[k].continuity === 'FAIL').map((k) => 'Box ' + k.toUpperCase());
+  $('action-panel').classList.toggle('visible', anyNg);
+  if (contFailSides.length) {
+    $('ng-observed').textContent = 'Continuity OFF / wire broken (' + contFailSides.join(', ') + ')' +
+      (['a', 'b'].some((k) => s.boxes[k].high && s.boxes[k].high.length >= 2) ? ' and VOC fingerprint outside healthy range.' : '.');
+  } else {
+    $('ng-observed').textContent = 'VOC fingerprint outside healthy range on multiple heater response channels.';
+  }
+  $('flow-sub').textContent = contFailSides.length
+    ? ('Continuity OFF on ' + contFailSides.join(' & ') + '. Tracing & holding part.')
+    : (anyNg
+      ? 'Abnormal VOC detected. Running 4-step quality response workflow.'
+      : 'Continuity ON on both parts. AI E-Nose monitoring VOC channels live.');
+
+  workflowMode = anyNg ? 'ng' : (anyOk ? 'ok' : 'idle');
+  updateWorkflowVisual();
+  const flowBadge = $('flow-status');
+  if (anyNg) {
+    flowBadge.textContent = 'Workflow active';
+    flowBadge.className = 'badge bad';
+  } else if (anyOk) {
+    flowBadge.textContent = 'Healthy release';
+    flowBadge.className = 'badge ok';
+  } else {
+    flowBadge.textContent = 'Monitoring';
+    flowBadge.className = 'badge';
+  }
+
+  // Trend chart
+  renderTrend(s);
+}
+
+async function pollState() {
+  try {
+    const res = await fetch('/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    renderAll(data);
+  } catch (err) {
+    $('msg').textContent = 'Dashboard server unreachable. Start dashboard.py and reload.';
+    const banner = $('banner');
+    banner.textContent = 'DISCONNECTED';
+    banner.className = 'fake';
+  }
+}
+
+/* ---- Wiring ---- */
+/* ---- Sequential step-by-step Quality Workflow animator ---- */
+let workflowMode = 'idle'; // 'ng' | 'ok' | 'idle'
+let workflowStepIdx = 0;
+
+function updateWorkflowVisual() {
+  const steps = Array.from($('flow-steps').querySelectorAll('.flow-step'));
+  steps.forEach((el, idx) => {
+    el.classList.remove('active', 'done-step', 'ok-active');
+    if (workflowMode === 'ng') {
+      if (idx === workflowStepIdx) el.classList.add('active');
+      else if (idx < workflowStepIdx) el.classList.add('done-step');
+    } else if (workflowMode === 'ok') {
+      if (idx === workflowStepIdx) el.classList.add('ok-active');
+    }
+  });
+}
+
+setInterval(() => {
+  if (workflowMode === 'ng' || workflowMode === 'ok') {
+    workflowStepIdx = (workflowStepIdx + 1) % 4;
+    updateWorkflowVisual();
+  }
+}, 1100);
+
+initThemes();
+init3DToggle();
+
+$('toggle-controls').addEventListener('click', () => {
+  const panel = $('controls-panel');
+  const open = panel.classList.toggle('open');
+  $('toggle-controls').setAttribute('aria-expanded', String(open));
+});
+
+async function sendCmd(cmd) {
+  if (cmd === 'reset_cal' && !window.confirm('Clear saved cross-calibration and healthy reference?')) {
+    return;
+  }
+  try {
+    await fetch('/' + cmd, { method: 'POST', headers: { 'X-Enose': '1' } });
+    await pollState();
+  } catch (_) {
+    $('msg').textContent = 'Command failed: server unreachable.';
+  }
+}
+
+document.querySelectorAll('button[data-cmd]').forEach((btn) => {
+  btn.addEventListener('click', () => sendCmd(btn.dataset.cmd));
+});
+
+$('mock-b-dur').addEventListener('change', (e) => {
+  sendCmd('mock_b_dur:' + e.target.value);
+});
+
+pollState();
+setInterval(pollState, 1000);
+</script>
+</body>
+</html>
