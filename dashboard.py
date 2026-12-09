@@ -40,8 +40,15 @@ SIM_NG_PATTERN = (1.15, 1.7, 1.9, 1.35, 1.12, 1.05)
 MOCK_B_SCAN_DEFAULT_SEC = 14.0
 MOCK_B_SCAN_MIN_SEC = 7.0
 MOCK_B_SCAN_MAX_SEC = 20.0
+MOCK_A_NG_PEAK = (1.32, 1.74, 1.88, 1.42, 1.22, 1.12)
 MOCK_B_NG_PEAK = (1.28, 1.78, 1.92, 1.46, 1.24, 1.14)
 MOCK_B_OK_PEAK = (1.03, 1.05, 1.04, 1.02, 1.03, 1.02)
+DEMO_SETS = {
+    "s1": ("ok", "ok"),
+    "s2": ("ok", "ng"),
+    "s3": ("ng", "ok"),
+    "s4": ("ng", "ng"),
+}
 
 
 def make_mock_box_a(t=27.2, h=45.1):
@@ -210,6 +217,7 @@ class Engine:
         self.auto_mock_a = auto_mock_a
         self.box_a_mocked = bool(mock_a)
         self.mock_b = False
+        self.demo_set = "s2"
         self.mock_b_profile = "ng"
         self.mock_b_scan_sec = MOCK_B_SCAN_DEFAULT_SEC
         self.mock_b_scan_start = None
@@ -427,31 +435,30 @@ class Engine:
                 k_eff = [1.0] * 6
         return ref_eff, cv_eff, k_eff
 
-    def _mock_b_target_f(self, elapsed):
-        """Compute a smooth 7-20s animated target VOC vector f[0..5] for Box B mock mode."""
+    def _mock_target_f(self, elapsed, profile, ng_peak, phase_shift=0.0):
+        """Compute smooth 7-20s animated target VOC vector f[0..5] for OK or NG demo scans."""
         scan_sec = max(MOCK_B_SCAN_MIN_SEC, min(MOCK_B_SCAN_MAX_SEC, float(self.mock_b_scan_sec)))
         phase1 = min(3.5, scan_sec * 0.28)
         base_f = [
-            max(1.005, 1.02 + 0.01 * math.sin(elapsed * 1.4 + i * 0.7))
+            max(1.005, 1.02 + 0.01 * math.sin(elapsed * 1.4 + i * 0.7 + phase_shift))
             for i in range(6)
         ]
         if elapsed <= phase1:
             return base_f
         u = min(1.0, (elapsed - phase1) / max(1.0, scan_sec - phase1))
         ease = u * u * (3.0 - 2.0 * u)
-        target_peak = MOCK_B_NG_PEAK if self.mock_b_profile == "ng" else MOCK_B_OK_PEAK
-        if self.mock_b_profile == "ng":
+        if profile == "ng":
             out = []
             for i in range(6):
-                val = base_f[i] + ease * (target_peak[i] - base_f[i])
+                val = base_f[i] + ease * (ng_peak[i] - base_f[i])
                 if u >= 1.0:
-                    val += 0.008 * math.sin((elapsed - scan_sec) * 1.8 + i)
+                    val += 0.008 * math.sin((elapsed - scan_sec) * 1.8 + i + phase_shift)
                 out.append(max(1.0, val * random.uniform(0.995, 1.005)))
             return out
         # Healthy OK profile rises gently mid-scan and stays within stable spread (<6%) and limit (1.15)
         pulse = math.sin(u * math.pi)
         return [
-            max(1.0, 1.01 + 0.02 * pulse + (target_peak[i] - 1.01) * ease)
+            max(1.0, 1.01 + 0.02 * pulse + (MOCK_B_OK_PEAK[i] - 1.01) * ease)
             for i in range(6)
         ]
 
@@ -471,16 +478,14 @@ class Engine:
         now = time.time() if now is None else float(now)
         self.mock_b_scan_start = now
         self.history.clear()
-        self.f_window["b"].clear()
-        self.smoothed_f["b"] = None
-        self.trend["b"].clear()
-        self.verdict_state["b"] = self._blank_verdict_state()
-        self.continuity["b"] = "PASS"
-        self.continuity_source["b"] = "manual"
+        self._reset_runtime_buffers()
+        for s in SIDES:
+            self.continuity[s] = "PASS"
+            self.continuity_source[s] = "manual"
         self.continuity_ts = now
 
     def step_mock_b(self, now=None):
-        """Advance Box B conference mock scan by one tick (safe deterministic entry point)."""
+        """Advance conference demo mock scan (Sets S1-S4) by one tick."""
         with self.lock:
             return self._step_mock_b_locked(now=now)
 
@@ -494,19 +499,31 @@ class Engine:
         ref_eff, _, k_eff = self._effective_cal_locked()
         t_ref = self.ref_meta.get("t") if self.ref_meta and self.ref_meta.get("t") is not None else 27.0
         h_ref = self.ref_meta.get("rh") if self.ref_meta and self.ref_meta.get("rh") is not None else 50.5
-        live_a = make_mock_box_a(t=t_ref, h=h_ref)
-        self.box_a_mocked = True
 
-        target_f = self._mock_b_target_f(elapsed)
+        prof_a, prof_b = DEMO_SETS.get(self.demo_set, ("ok", self.mock_b_profile))
+        target_f_a = self._mock_target_f(elapsed, prof_a, MOCK_A_NG_PEAK, phase_shift=0.0)
+        target_f_b = self._mock_target_f(elapsed, prof_b, MOCK_B_NG_PEAK, phase_shift=0.4)
+        # Only lock Part A healthy baseline floor when Part A itself is in OK baseline mode (S1/S2)
+        self.box_a_mocked = (prof_a == "ok")
+
+        g_a = [
+            max(1000, int(round(ref_eff[i] / target_f_a[i])))
+            for i in range(6)
+        ]
         k_vec = k_eff if (self.mode == "cross" and k_eff is not None) else [1.0] * 6
         g_b = [
-            max(1000, int(round(ref_eff[i] / (max(0.05, k_vec[i]) * target_f[i]))))
+            max(1000, int(round(ref_eff[i] / (max(0.05, k_vec[i]) * target_f_b[i]))))
             for i in range(6)
         ]
         self.mock_b_seq += 1
         rec = {
             "n": self.mock_b_seq,
-            "a": live_a,
+            "a": {
+                "ok": 1,
+                "t": round(float(t_ref), 1),
+                "h": round(float(h_ref), 1),
+                "g": g_a,
+            },
             "b": {
                 "ok": 1,
                 "t": round(float(t_ref) + 0.1, 1),
@@ -520,16 +537,18 @@ class Engine:
         self._process_live_locked(rec)
 
         scan_sec = self.mock_b_scan_sec
+        set_lbl = self.demo_set.upper()
         if elapsed < scan_sec:
             self.message = (
-                "Conference Mock Box B: scanning (%ds / %ds, %s profile)..."
-                % (min(int(scan_sec), int(round(elapsed)) + 1), int(round(scan_sec)), self.mock_b_profile.upper())
+                "Conference Demo %s (A:%s / B:%s): scanning (%ds / %ds)..."
+                % (set_lbl, prof_a.upper(), prof_b.upper(), min(int(scan_sec), int(round(elapsed)) + 1), int(round(scan_sec)))
             )
         else:
-            verdict_b = self.verdict_state["b"]["confirmed"] or self.mock_b_profile.upper()
+            va = self.verdict_state["a"]["confirmed"] or prof_a.upper()
+            vb = self.verdict_state["b"]["confirmed"] or prof_b.upper()
             self.message = (
-                "Conference Mock Box B: %ds scan complete (%s). Click Scan Box B to replay."
-                % (int(round(scan_sec)), verdict_b)
+                "Conference Demo %s: %ds scan complete (Box A: %s | Box B: %s)."
+                % (set_lbl, int(round(scan_sec)), va, vb)
             )
         return True
 
@@ -580,9 +599,9 @@ class Engine:
                 f_smooth,
                 limits,
                 rec["a"]["h"],
-                rec["b"]["h"],
+                rec["a"]["h"] if (s == "a" and self.box_a_mocked) else rec["b"]["h"],
                 rec[s]["h"],
-                ref_rh=ref_rh,
+                ref_rh=None if (s == "a" and self.box_a_mocked) else ref_rh,
                 mode=self.mode,
                 continuity=self.continuity[s],
             )
@@ -616,6 +635,61 @@ class Engine:
                     vs["note"] = raw_note
                     vs["pending"] = None
                     vs["streak"] = 0
+
+    def _create_part_a_baseline_locked(self, now=None):
+        """Create and save a fresh healthy Part A baseline from clean reference cycles."""
+        now = time.time() if now is None else float(now)
+        if not self.mock_b and self.last and record_valid(self.last, "b"):
+            t_ref = float(self.last["b"]["t"])
+            h_ref = float(self.last["b"]["h"])
+        elif self.ref_meta and self.ref_meta.get("t") is not None and self.ref_meta.get("rh") is not None:
+            t_ref = float(self.ref_meta["t"])
+            h_ref = float(self.ref_meta["rh"])
+        else:
+            t_ref = 27.0
+            h_ref = 50.5
+
+        sample_rows = [
+            {"n": i, "a": make_mock_box_a(t=t_ref, h=h_ref), "b": make_mock_box_a(t=t_ref, h=h_ref)}
+            for i in range(max(STABLE_WINDOW, self.calib_cycles))
+        ]
+        ref, cv, rh_mean, t_mean = compute_healthy_reference(sample_rows)
+        self.ref = ref
+        self.cv = cv
+        self.ref_meta = {"ts": now, "time": format_iso_utc(now), "rh": rh_mean, "t": t_mean}
+        self.mock_a = True
+        self.box_a_mocked = True
+        self.capture = None
+
+        live_a = make_mock_box_a(t=t_mean, h=rh_mean)
+        if self.last is None:
+            self.last = {"n": 0, "a": live_a, "b": {"ok": 0, "t": 0.0, "h": 0.0, "g": [0, 0, 0, 0, 0, 0]}}
+        else:
+            self.last["a"] = live_a
+            if not self.last_time:
+                self.last_time = now
+
+        f_a = compute_fingerprint_side(live_a["g"], self.ref, self.k, side="a", mode=self.mode)
+        self.f_window["a"].clear()
+        self.f_window["a"].append(f_a)
+        self.smoothed_f["a"] = f_a
+        if len(self.trend["a"]) == 0:
+            self.trend["a"].append(f_a)
+        if self.continuity["a"] == "PASS":
+            self.verdict_state["a"] = {
+                "confirmed": "OK", "high": [], "note": "", "pending": None, "streak": 0
+            }
+        else:
+            self.verdict_state["a"] = {
+                "confirmed": "NG",
+                "high": [],
+                "note": "Switch OFF / Wire disconnected (Continuity FAIL)",
+                "pending": None,
+                "streak": 0,
+            }
+        if not self.mock_b:
+            self.save()
+        return len(sample_rows)
 
     # ---- commands ------------------------------------------------------
     def command(self, name):
@@ -671,12 +745,77 @@ class Engine:
                 )
                 return
 
+            if name == "create_baseline_a":
+                n_cyc = self._create_part_a_baseline_locked()
+                self.message = (
+                    "Part A baseline test complete (%d cycles). Healthy reference locked; ready for Box B."
+                    % n_cyc
+                )
+                return
+
+            if name == "calibrate_b_to_baseline":
+                now = time.time()
+                if self.ref is None or self.cv is None:
+                    self._create_part_a_baseline_locked(now=now)
+                t_ref = self.ref_meta.get("t") if self.ref_meta and self.ref_meta.get("t") is not None else 27.0
+                h_ref = self.ref_meta.get("rh") if self.ref_meta and self.ref_meta.get("rh") is not None else 50.5
+
+                if self.mock_b:
+                    self.k = [1.0] * 6
+                    self.mode = "cross"
+                    self.cross_meta = {
+                        "ts": now,
+                        "time": format_iso_utc(now),
+                        "rh_a": h_ref,
+                        "rh_b": round(float(h_ref) + 0.2, 1),
+                        "t_a": t_ref,
+                        "t_b": round(float(t_ref) + 0.1, 1),
+                    }
+                    self.message = "Box B calibrated against Part A baseline. Ready for scan."
+                    return
+
+                rows = [r for r in self.cal_buffer if record_valid(r, "b")]
+                if self.k is None:
+                    if len(rows) >= STABLE_WINDOW:
+                        k = [
+                            statistics.median(self.ref[i] / float(r["b"]["g"][i]) for r in rows)
+                            for i in range(6)
+                        ]
+                        self.k = k
+                        self.cross_meta = {
+                            "ts": now,
+                            "time": format_iso_utc(now),
+                            "rh_a": h_ref,
+                            "rh_b": statistics.fmean(float(r["b"]["h"]) for r in rows),
+                            "t_a": t_ref,
+                            "t_b": statistics.fmean(float(r["b"]["t"]) for r in rows),
+                        }
+                    else:
+                        self.k = [1.0] * 6
+                        self.cross_meta = {
+                            "ts": now,
+                            "time": format_iso_utc(now),
+                            "rh_a": h_ref,
+                            "rh_b": h_ref,
+                            "t_a": t_ref,
+                            "t_b": t_ref,
+                        }
+                    self.mode = "cross"
+                    self.save()
+                self.f_window["b"].clear()
+                self.smoothed_f["b"] = None
+                self.verdict_state["b"] = self._blank_verdict_state()
+                if self.last:
+                    self._process_live_locked(self.last)
+                self.message = "Box B calibrated & synced to Part A baseline. Live scan active."
+                return
+
             if name == "toggle_mock_a":
                 self.mock_a = not self.mock_a
                 self.message = (
-                    "Box A locked to normal mock reference data."
+                    "Box A locked to healthy reference baseline."
                     if self.mock_a else
-                    "Box A using sensor/stream input (auto-mock if single sensor)."
+                    "Box A using live sensor stream."
                 )
                 return
 
@@ -685,22 +824,34 @@ class Engine:
                 if self.mock_b:
                     self._start_mock_b_scan_locked()
                     self._ensure_mock_b_worker_locked()
-                    self.message = "Conference Mock Box B ON: starting %ds animated scan (%s)." % (
-                        int(round(self.mock_b_scan_sec)), self.mock_b_profile.upper()
+                    prof_a, prof_b = DEMO_SETS.get(self.demo_set, ("ok", self.mock_b_profile))
+                    self.message = "Conference Demo %s ON (A:%s / B:%s): starting %ds animated scan." % (
+                        self.demo_set.upper(), prof_a.upper(), prof_b.upper(), int(round(self.mock_b_scan_sec))
                     )
                 else:
                     self.mock_b_scan_start = None
+                    self.box_a_mocked = bool(self.mock_a)
                     self.history.clear()
-                    self.f_window["b"].clear()
-                    self.smoothed_f["b"] = None
-                    self.trend["b"].clear()
-                    self.verdict_state["b"] = self._blank_verdict_state()
+                    self._reset_runtime_buffers()
                     if self.last:
                         self.last["b"] = {"ok": 0, "t": 0.0, "h": 0.0, "g": [0, 0, 0, 0, 0, 0]}
-                    self.message = "Box B switched back to real hardware sensor data (stall mode)."
+                    self.message = "Conference Demo OFF: switched back to real hardware sensor data (stall mode)."
                 if self.mock_b:
                     # Immediately populate cycle 1 so the UI responds without a 1s lag
                     self._step_mock_b_locked(now=self.mock_b_scan_start)
+                return
+
+            if name.startswith("demo_set:"):
+                ds = name.split(":", 1)[1].strip().lower()
+                if ds not in DEMO_SETS:
+                    ds = "s2"
+                self.demo_set = ds
+                prof_a, prof_b = DEMO_SETS[ds]
+                self.mock_b_profile = prof_b
+                self.mock_b = True
+                self._start_mock_b_scan_locked()
+                self._ensure_mock_b_worker_locked()
+                self._step_mock_b_locked(now=self.mock_b_scan_start)
                 return
 
             if name == "mock_b_scan":
@@ -712,11 +863,13 @@ class Engine:
 
             if name == "mock_b_profile":
                 self.mock_b_profile = "ok" if self.mock_b_profile == "ng" else "ng"
+                prof_a = DEMO_SETS.get(self.demo_set, ("ok", "ng"))[0]
+                self.demo_set = ("s1" if self.mock_b_profile == "ok" else "s2") if prof_a == "ok" else ("s3" if self.mock_b_profile == "ok" else "s4")
                 if self.mock_b:
                     self._start_mock_b_scan_locked()
                     self._step_mock_b_locked(now=self.mock_b_scan_start)
                 else:
-                    self.message = "Box B mock profile set to %s (turn Mock Data ON to scan)." % self.mock_b_profile.upper()
+                    self.message = "Conference Set %s selected (turn Demo Mock ON to scan)." % self.demo_set.upper()
                 return
 
             if name.startswith("mock_b_dur:"):
@@ -780,7 +933,7 @@ class Engine:
             now = time.time()
             limits = compute_limits(self.cv) if self.cv is not None else None
             boxes = {}
-            if self.mock_a:
+            if self.mock_a and not self.mock_b:
                 t_ref = self.ref_meta.get("t") if self.ref_meta and self.ref_meta.get("t") is not None else 27.0
                 h_ref = self.ref_meta.get("rh") if self.ref_meta and self.ref_meta.get("rh") is not None else 50.5
                 live_a = make_mock_box_a(t=t_ref, h=h_ref)
@@ -843,6 +996,7 @@ class Engine:
                 "source": self.source,
                 "mockA": self.box_a_mocked,
                 "mockB": self.mock_b,
+                "demoSet": self.demo_set,
                 "mockBProfile": self.mock_b_profile,
                 "mockBScanSec": int(round(self.mock_b_scan_sec)),
                 "mockBElapsedSec": (

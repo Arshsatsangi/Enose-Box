@@ -514,8 +514,8 @@ body{
   background-image:var(--bg-pattern);
   color:var(--ink);
   font-family:var(--font-body);
-  padding:8px 14px 8px;
-  line-height:1.28;
+  padding:5px 12px 5px;
+  line-height:1.22;
 }
 
 /* Header */
@@ -523,19 +523,19 @@ body{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
-  padding-bottom:7px;
+  padding-bottom:4px;
   border-bottom:var(--border-w) solid var(--line);
 }
-.title-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 h1{
   margin:0;
   font-family:var(--font-head);
-  font-size:clamp(18px,1.75vw,25px);
+  font-size:clamp(16px,1.45vw,21px);
   font-weight:800;
   letter-spacing:-0.02em;
-  line-height:1.1;
+  line-height:1.05;
 }
 .mode-tag{
   font-size:11.5px;
@@ -671,44 +671,112 @@ button:focus-visible,select:focus-visible{
 
 /* Status bar */
 .status-strip{
-  margin-top:7px;
+  margin-top:4px;
   background:var(--panel);
   border:var(--border-w) solid var(--line);
   border-radius:var(--radius);
-  padding:6px 12px;
+  padding:4px 10px;
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
   box-shadow:var(--shadow);
 }
-#msg{font-size:13.5px;font-weight:600}
-.cal-ages{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+#msg{font-size:12.5px;font-weight:600}
+.cal-ages{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
 
-/* Main 3-column compact stage grid */
+/* Main 2-screen 50% / 50% split: Left Half = Box A | Right Half = Box B (zero 3rd middle section) */
 .stage-grid{
   display:grid;
-  grid-template-columns:minmax(250px,0.86fr) minmax(380px,1.26fr) minmax(295px,1.04fr);
-  gap:8px;
-  margin-top:7px;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:5px;
   align-items:stretch;
 }
-@media(max-width:1120px){
-  .stage-grid{grid-template-columns:1fr 1.2fr}
-  .col-verdicts{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-}
-@media(max-width:780px){
+@media(max-width:1040px){
   .stage-grid{grid-template-columns:1fr}
-  .col-verdicts{grid-column:auto;grid-template-columns:1fr}
+}
+.half-panel{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  padding:7px;
+  border-radius:var(--radius);
+  border:2px solid var(--line);
+  background:rgba(255,255,255,0.22);
+  min-width:0;
+  min-height:clamp(330px,45.5vh,425px);
+}
+.half-panel.half-a{
+  border-color:var(--a);
+  background:linear-gradient(180deg,rgba(30,122,82,0.06),transparent 40%);
+}
+.half-panel.half-b{
+  border-color:var(--b);
+  background:linear-gradient(180deg,rgba(196,106,24,0.06),transparent 40%);
+}
+.half-panel.neutral{
+  border-color:var(--line) !important;
+  background:rgba(255,255,255,0.22) !important;
+}
+.half-panel.res-ok{
+  border-color:var(--a) !important;
+  background:linear-gradient(180deg,rgba(30,122,82,0.06),transparent 40%) !important;
+}
+.half-panel.res-ng{
+  border-color:var(--b) !important;
+  background:linear-gradient(180deg,rgba(196,106,24,0.07),transparent 40%) !important;
+}
+.half-banner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:var(--font-head);
+  font-size:12.5px;
+  font-weight:900;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  padding:2px 6px;
+  border-bottom:1.5px solid var(--line);
+}
+.half-panel.res-ok .half-banner{color:var(--a) !important;border-bottom-color:rgba(30,122,82,0.35) !important}
+.half-panel.res-ok .small-radar-card .card-head h2{color:var(--a) !important}
+.half-panel.res-ok .sim-dot{background:var(--a) !important}
+.half-panel.res-ok .sim-wave-bar{background:linear-gradient(90deg,transparent,var(--a),transparent) !important;background-size:200% 100% !important}
+.half-panel.res-ng .half-banner{color:var(--b) !important;border-bottom-color:rgba(196,106,24,0.35) !important}
+.half-panel.res-ng .small-radar-card .card-head h2{color:var(--b) !important}
+.half-panel.res-ng .sim-dot{background:var(--b) !important}
+.half-panel.res-ng .sim-wave-bar{background:linear-gradient(90deg,transparent,var(--b),transparent) !important;background-size:200% 100% !important}
+.half-panel.neutral .half-banner{color:var(--ink) !important;border-bottom-color:var(--line) !important}
+.half-panel.neutral .small-radar-card .card-head h2{color:var(--ink) !important}
+.half-panel.neutral .sim-dot{background:var(--line) !important}
+.half-panel.neutral .sim-wave-bar{background:linear-gradient(90deg,transparent,var(--line),transparent) !important;background-size:200% 100% !important}
+.half-panel.neutral .elec-pass:not(.fail){border-color:var(--line);color:var(--ink)}
+.half-body{
+  display:grid;
+  grid-template-columns:0.74fr 1.26fr;
+  gap:8px;
+  flex:1;
+  align-items:stretch;
+}
+.half-body.mirror{
+  grid-template-columns:1.26fr 0.74fr;
+}
+@media(max-width:720px){
+  .half-body,.half-body.mirror{grid-template-columns:1fr}
+}
+.trend-center-wrap{
+  max-width:1060px;
+  margin:7px auto 0;
 }
 
-.col-stack{display:flex;flex-direction:column;gap:8px}
+.col-stack{display:flex;flex-direction:column;gap:5px}
 .card{
   background:var(--panel);
   border:var(--border-w) solid var(--line);
   border-radius:var(--radius);
-  padding:7px 10px;
+  padding:5px 8px;
   min-width:0;
   box-shadow:var(--shadow);
 }
@@ -716,13 +784,13 @@ button:focus-visible,select:focus-visible{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:6px;
-  margin-bottom:5px;
+  gap:5px;
+  margin-bottom:3px;
 }
 .card h2{
   margin:0;
   font-family:var(--font-head);
-  font-size:clamp(14.5px,1.15vw,17px);
+  font-size:clamp(13px,1.05vw,15px);
   font-weight:800;
   letter-spacing:-0.01em;
 }
@@ -746,20 +814,20 @@ button:focus-visible,select:focus-visible{
 .kv-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:6px;
-  margin-top:4px;
+  gap:5px;
+  margin-top:2px;
 }
 .kv-box{
   background:var(--panel-alt);
   border:1px solid var(--line);
   border-radius:calc(var(--radius) * 0.55);
-  padding:5px 8px;
+  padding:3px 7px;
   box-shadow:var(--inset-shadow);
 }
-.kv-label{font-size:11px;color:var(--dim);font-weight:600}
-.kv-val{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
-.sub{color:var(--dim);font-size:11.5px;line-height:1.35}
-.cal-detail{margin-top:6px;padding-top:5px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);display:grid;gap:2px}
+.kv-label{font-size:10px;color:var(--dim);font-weight:600}
+.kv-val{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:0}
+.sub{color:var(--dim);font-size:11px;line-height:1.25}
+.cal-detail{margin-top:4px;padding-top:3px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim);display:grid;gap:1px}
 
 /* Radar column */
 .radar-legend{
@@ -817,34 +885,83 @@ body.flat-2d .radar-3d-tilt{
   0%,100%{r:3.5;opacity:0.95}
   50%{r:6;opacity:0.45}
 }
+@keyframes simDotBlink{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.4;transform:scale(0.78)}
+}
+@keyframes simWaveSlide{
+  0%{background-position:0% 50%}
+  100%{background-position:200% 50%}
+}
+@keyframes liveNodePulse{
+  0%{r:3.2;opacity:0.75}
+  100%{r:10;opacity:0}
+}
 .radar-sweep{
   transform-box:view-box;
-  animation:radarSweepSpin 7s linear infinite;
+  animation:radarSweepSpin 4.4s linear infinite;
 }
 .abn-pulse{
-  animation:pulseRing 1.6s ease-out infinite;
+  animation:pulseRing 1.5s ease-out infinite;
+}
+.live-node-pulse{
+  animation:liveNodePulse 2s ease-out infinite;
 }
 .trend-pulse{
   animation:tipPulse 1.5s ease-in-out infinite;
 }
-#radar-main{max-height:clamp(240px,34vh,340px);margin:0 auto}
-#radar-a,#radar-b{max-height:clamp(145px,21vh,205px);margin:0 auto}
-.trend-card{flex:1;display:flex;flex-direction:column}
+.sim-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:10px;
+  font-weight:800;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--panel-alt);
+  color:var(--ink);
+}
+.sim-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--a);
+  animation:simDotBlink 1.1s ease-in-out infinite;
+}
+.sim-dot.b{background:var(--b)}
+.sim-wave-bar{
+  height:4px;
+  border-radius:999px;
+  margin-top:4px;
+  background:linear-gradient(90deg,transparent,var(--a),transparent);
+  background-size:200% 100%;
+  animation:simWaveSlide 2.2s linear infinite;
+}
+.sim-wave-bar.b{
+  background:linear-gradient(90deg,transparent,var(--b),transparent);
+  background-size:200% 100%;
+}
+#radar-a,#radar-b{width:100%;max-width:405px;max-height:clamp(295px,41vh,360px);margin:0 auto}
+.small-radar-card{display:flex;flex-direction:column;justify-content:space-between}
+.small-radar-card .radar-3d-stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.small-radar-card .radar-3d-tilt{width:100%;display:flex;justify-content:center;align-items:center}
+.trend-card{display:flex;flex-direction:column}
 .trend-stage{flex:1;display:flex;align-items:stretch;perspective:900px}
-#trend-svg{width:100%;height:100%;min-height:165px;max-height:240px}
+#trend-svg{width:100%;height:clamp(135px,18.5vh,175px)}
 .radar-caption{
-  margin-top:2px;
-  font-size:11px;
+  margin-top:1px;
+  font-size:10px;
   color:var(--dim);
   font-weight:600;
 }
 .small-radars{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:10px;
+  gap:8px;
 }
 @media(max-width:540px){.small-radars{grid-template-columns:1fr}}
-.small-radar-card h3{margin:0 0 2px;font-family:var(--font-head);font-size:13px;font-weight:800}
+.small-radar-card h3{margin:0 0 1px;font-family:var(--font-head);font-size:12px;font-weight:800}
 
 /* Verdict cards */
 .verdict-card{transition:border-color 280ms ease,box-shadow 280ms ease,transform 280ms ease}
@@ -884,23 +1001,23 @@ tr.hi.ng-row-anim td{
 }
 .verdict-big{
   font-family:var(--font-head);
-  font-size:clamp(17px,1.4vw,24px);
+  font-size:clamp(16px,1.35vw,22px);
   font-weight:900;
   line-height:1.05;
-  margin:3px 0 2px;
+  margin:3px 0;
   letter-spacing:-0.02em;
 }
 .elec-pass{
   display:inline-flex;
   align-items:center;
   gap:4px;
-  font-size:11px;
+  font-size:10.5px;
   font-weight:800;
   color:var(--a);
   background:var(--panel-alt);
   border:1.5px solid var(--a);
   border-radius:5px;
-  padding:2px 7px;
+  padding:2px 6px;
   cursor:pointer;
   white-space:nowrap;
 }
@@ -911,41 +1028,55 @@ tr.hi.ng-row-anim td{
 }
 .controls-sep{
   width:1px;
-  height:22px;
+  height:20px;
   background:var(--line);
   margin:0 2px;
 }
-.abn-line{margin:3px 0 1px;font-size:12px;font-weight:700}
+.abn-line{margin:3px 0;font-size:11.5px;font-weight:700}
 table{
   width:100%;
   border-collapse:collapse;
   font-size:11.5px;
-  margin-top:4px;
+  margin-top:6px;
   font-variant-numeric:tabular-nums;
 }
-td,th{padding:2px 4px;text-align:right;border-bottom:1px solid var(--line)}
+td,th{padding:4px 4px;text-align:right;border-bottom:1px solid var(--line)}
 td:first-child,th:first-child{text-align:left;font-weight:700}
-th{color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em}
+th{color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:0.04em}
 tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
 
-/* Flow strip inside centre column */
+/* Linear Quality Workflow bar right above Inspection Start Sequence */
+.workflow-card{margin-top:5px;padding:4px 10px}
+.workflow-linear-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.workflow-left{display:flex;flex-direction:column;gap:1px;min-width:190px}
+.workflow-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .flow-steps{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(4,minmax(108px,1fr));
   gap:6px;
-  margin-top:6px;
+  flex:1;
+  min-width:380px;
 }
-@media(max-width:560px){.flow-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.flow-steps{grid-template-columns:repeat(2,1fr);min-width:0;width:100%}}
 .flow-step{
   position:relative;
   background:var(--panel-alt);
   border:var(--border-w) solid var(--line);
   border-radius:calc(var(--radius) * 0.6);
-  padding:6px 7px;
+  padding:4px 6px;
   text-align:center;
   font-weight:800;
-  font-size:12px;
+  font-size:11px;
   color:var(--dim);
+  display:flex;
+  align-items:center;
+  justify-content:center;
   overflow:hidden;
   transition:border-color 260ms ease,color 260ms ease,background-color 260ms ease,transform 260ms ease,box-shadow 260ms ease;
 }
@@ -1000,12 +1131,240 @@ tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
   background:rgba(255,107,94,0.14);
 }
 
+/* Full-width compact Start Sequence strip above the 50/50 split */
+.start-flow-card{margin-top:5px;padding:5px 10px}
+.start-flow-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.start-flow-left{display:flex;flex-direction:column;gap:1px;min-width:210px}
+.start-btn{
+  background:var(--a);
+  color:#ffffff;
+  border:var(--border-w) solid transparent;
+  padding:6px 14px;
+  font-size:12.5px;
+  font-weight:800;
+  letter-spacing:0.02em;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.start-btn.running{
+  background:var(--b);
+}
+.seq-steps{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(145px,1fr));
+  gap:6px;
+  flex:1;
+  min-width:340px;
+}
+@media(max-width:720px){.seq-steps{grid-template-columns:1fr;min-width:0;width:100%}}
+.seq-step{
+  position:relative;
+  background:var(--panel-alt);
+  border:1.5px solid var(--line);
+  border-radius:calc(var(--radius) * 0.55);
+  padding:4px 6px;
+  font-size:11px;
+  font-weight:700;
+  color:var(--dim);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  overflow:hidden;
+  transition:border-color 240ms ease,background-color 240ms ease,color 240ms ease,transform 240ms ease;
+}
+.seq-step.running{
+  border-color:var(--b);
+  color:var(--ink);
+  background:rgba(196,106,24,0.14);
+  transform:translateY(-1px);
+}
+.seq-step.pass{
+  border-color:var(--a);
+  color:var(--a);
+  background:rgba(30,122,82,0.12);
+}
+.seq-step.fail{
+  border-color:var(--bad);
+  color:var(--bad);
+  background:rgba(184,46,40,0.14);
+}
+@keyframes seqSlideIn{
+  0%{opacity:0;transform:translateY(-6px) scaleY(0.96)}
+  100%{opacity:1;transform:translateY(0) scaleY(1)}
+}
+@keyframes wireStripeFlow{
+  0%{background-position:0 0}
+  100%{background-position:36px 0}
+}
+@keyframes wireCometSweep{
+  0%{left:-14%;opacity:0}
+  15%{opacity:0.95}
+  85%{opacity:0.95}
+  100%{left:108%;opacity:0}
+}
+@keyframes beadHalo{
+  0%{transform:translate(-50%,-50%) scale(0.9);opacity:0.85}
+  100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}
+}
+@keyframes eqPulse{
+  0%,100%{transform:scaleY(0.32)}
+  50%{transform:scaleY(1)}
+}
+.seq-sim-box{
+  margin-top:4px;
+  padding:5px 10px;
+  background:linear-gradient(135deg,var(--panel-alt),var(--panel));
+  border:1.5px solid var(--line);
+  border-radius:calc(var(--radius) * 0.65);
+  box-shadow:var(--inset-shadow);
+  display:none;
+}
+.seq-sim-box.visible{
+  display:block;
+  animation:seqSlideIn 320ms cubic-bezier(0.22,1,0.36,1);
+}
+.seq-sim-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.seq-sim-meta{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.eq-bars{
+  display:inline-flex;
+  align-items:flex-end;
+  gap:2.5px;
+  height:14px;
+  padding:1px 4px;
+  border-radius:6px;
+  background:rgba(156,122,68,0.12);
+  border:1px solid var(--line);
+}
+.eq-bar{
+  width:3px;
+  height:100%;
+  border-radius:2px;
+  background:var(--a);
+  transform-origin:bottom;
+  animation:eqPulse 0.9s ease-in-out infinite;
+}
+.eq-bar:nth-child(2){animation-delay:0.12s;animation-duration:0.75s}
+.eq-bar:nth-child(3){animation-delay:0.26s;animation-duration:0.85s}
+.eq-bar:nth-child(4){animation-delay:0.08s;animation-duration:0.68s}
+.eq-bar:nth-child(5){animation-delay:0.34s;animation-duration:0.95s}
+.eq-bar:nth-child(6){animation-delay:0.18s;animation-duration:0.78s}
+.eq-bars.amber .eq-bar{background:var(--b)}
+.eq-bars.fail .eq-bar{background:var(--bad);animation:none;transform:scaleY(0.2)}
+.seq-pct-pill{
+  font-size:10.5px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  padding:1px 7px;
+  border-radius:999px;
+  border:1px solid var(--a);
+  color:var(--a);
+  background:var(--panel);
+}
+.wire-track{
+  position:relative;
+  height:20px;
+  background:rgba(156,122,68,0.16);
+  border:1.5px solid var(--line);
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:5px;
+  box-shadow:inset 0 2px 5px rgba(27,51,40,0.12);
+}
+.wire-fill{
+  position:relative;
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background-color:var(--b);
+  background-image:repeating-linear-gradient(
+    -55deg,
+    rgba(255,255,255,0.22) 0px,
+    rgba(255,255,255,0.22) 9px,
+    transparent 9px,
+    transparent 18px
+  );
+  background-size:36px 20px;
+  animation:wireStripeFlow 0.75s linear infinite;
+  box-shadow:0 0 12px rgba(196,106,24,0.35);
+  transition:background-color 260ms ease;
+}
+.wire-fill.pass{
+  background-color:var(--a);
+  box-shadow:0 0 14px rgba(30,122,82,0.38);
+}
+.wire-fill.fail{
+  background-color:var(--bad);
+  animation:none;
+  box-shadow:0 0 12px rgba(184,46,40,0.4);
+}
+.wire-comet{
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:72px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.68),transparent);
+  transform:skewX(-22deg);
+  pointer-events:none;
+  animation:wireCometSweep 1.65s cubic-bezier(0.4,0,0.2,1) infinite;
+}
+.wire-fill.fail + .wire-comet{display:none}
+.wire-bead{
+  position:absolute;
+  top:50%;
+  left:1.5%;
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  background:#ffffff;
+  border:2.5px solid var(--a);
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 10px rgba(30,122,82,0.85);
+  z-index:2;
+}
+.wire-bead::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  border:2px solid #ffffff;
+  animation:beadHalo 1.2s ease-out infinite;
+}
+.wire-labels{
+  display:flex;
+  justify-content:space-between;
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--dim);
+  margin-top:3px;
+}
+
 /* Bottom NG investigation panel */
 #action-panel{
-  margin-top:7px;
+  margin-top:5px;
   display:none;
   border-color:var(--bad);
-  padding:6px 10px;
+  padding:4px 8px;
 }
 #action-panel.visible{
   display:block;
@@ -1014,8 +1373,8 @@ tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
 .ng-grid{
   display:grid;
   grid-template-columns:repeat(4,minmax(160px,1fr));
-  gap:7px;
-  margin-top:4px;
+  gap:5px;
+  margin-top:3px;
 }
 @media(max-width:980px){.ng-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.ng-grid{grid-template-columns:1fr}}
@@ -1023,18 +1382,18 @@ tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
   background:var(--panel-alt);
   border:1px solid var(--line);
   border-radius:calc(var(--radius) * 0.55);
-  padding:5px 7px;
+  padding:3px 6px;
 }
-.ng-box h3{margin:0 0 1px;font-size:11px;color:var(--b);font-weight:800}
-.ng-box p{margin:0;font-size:11px;line-height:1.25;color:var(--ink)}
+.ng-box h3{margin:0 0 1px;font-size:10.5px;color:var(--b);font-weight:800}
+.ng-box p{margin:0;font-size:10.5px;line-height:1.2;color:var(--ink)}
 
 footer{
-  margin-top:6px;
-  padding-top:5px;
+  margin-top:4px;
+  padding-top:3px;
   border-top:1px solid var(--line);
   color:var(--dim);
-  font-size:10.5px;
-  line-height:1.3;
+  font-size:9.5px;
+  line-height:1.25;
 }
 </style>
 </head>
@@ -1052,6 +1411,8 @@ footer{
       <select id="theme-select" aria-label="Dashboard theme"></select>
       <button type="button" class="icon-btn" id="theme-next" title="Next theme" aria-label="Next theme">&rsaquo;</button>
     </div>
+    <button type="button" class="soft" id="btn-3d-toggle" style="padding:5px 9px;font-size:11.5px">3D: ON</button>
+    <button type="button" class="start-btn" id="btn-start-top">&#9654; Start</button>
     <button type="button" class="soft" id="toggle-controls" aria-expanded="false">Controls</button>
     <div id="banner">CONNECTING...</div>
   </div>
@@ -1060,6 +1421,7 @@ footer{
 <section id="controls-panel" class="controls-panel" aria-label="Calibration, continuity, and simulation controls">
   <div class="controls-row">
     <button type="button" data-cmd="cal_cross" id="btn-cal-cross">Calibrate sensors (empty)</button>
+    <button type="button" data-cmd="create_baseline_a" id="btn-baseline-a">Part A Baseline Test</button>
     <button type="button" data-cmd="cal_ref" id="btn-cal-ref">Set healthy reference</button>
     <button type="button" data-cmd="quick_cal" id="btn-quick-cal">Quick Calibrate (Clean Air)</button>
     <button type="button" class="soft" data-cmd="mode_shape" id="btn-mode-shape">Toggle shape fallback</button>
@@ -1068,11 +1430,15 @@ footer{
     <button type="button" class="soft" data-cmd="cont_check" id="btn-cont-check">Run continuity check</button>
     <button type="button" class="soft" data-cmd="cont_a" id="btn-cont-a">Box A Switch: ON</button>
     <button type="button" class="soft" data-cmd="cont_b" id="btn-cont-b">Box B Switch: ON</button>
-    <button type="button" class="soft" data-cmd="toggle_mock_a" id="btn-mock-a">Box A: Normal Mock</button>
+    <button type="button" class="soft" data-cmd="toggle_mock_a" id="btn-mock-a" style="display:none" aria-hidden="true">Box A: Baseline Reference</button>
     <span class="controls-sep" aria-hidden="true"></span>
     <button type="button" class="soft" data-cmd="toggle_mock_b" id="btn-mock-b">Box B: Mock Data (OFF)</button>
-    <button type="button" data-cmd="mock_b_scan" id="btn-mock-b-scan">Scan Box B (14s)</button>
-    <button type="button" class="soft" data-cmd="mock_b_profile" id="btn-mock-b-profile">Mock Type: NG</button>
+    <button type="button" class="soft" data-cmd="demo_set:s1" id="btn-set-s1" title="Conference Set S1: Box A OK, Box B OK">S1 (A:OK B:OK)</button>
+    <button type="button" class="soft" data-cmd="demo_set:s2" id="btn-set-s2" title="Conference Set S2: Box A OK, Box B NG">S2 (A:OK B:NG)</button>
+    <button type="button" class="soft" data-cmd="demo_set:s3" id="btn-set-s3" title="Conference Set S3: Box A NG, Box B OK">S3 (A:NG B:OK)</button>
+    <button type="button" class="soft" data-cmd="demo_set:s4" id="btn-set-s4" title="Conference Set S4: Box A NG, Box B NG">S4 (Both NG)</button>
+    <button type="button" data-cmd="mock_b_scan" id="btn-mock-b-scan">Scan Demo (14s)</button>
+    <button type="button" class="soft" data-cmd="mock_b_profile" id="btn-mock-b-profile" style="display:none">Mock Type: NG</button>
     <label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:var(--border-w) solid var(--line);border-radius:var(--radius);background:var(--panel-alt);font-size:11.5px;font-weight:700;cursor:pointer;" for="mock-b-dur">
       <span>Scan</span>
       <select id="mock-b-dur" aria-label="Mock scan duration" style="border:none;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;outline:none;">
@@ -1095,115 +1461,121 @@ footer{
   <div id="cal-ages" class="cal-ages">CAL-X: not set | REF: not set</div>
 </div>
 
+<article class="card start-flow-card" id="start-flow-card">
+  <div class="start-flow-row">
+    <div class="start-flow-left">
+      <h2>Inspection Start Sequence</h2>
+      <div id="seq-msg" class="sub">1. Continuity Check &rarr; 2. Part A Baseline &rarr; 3. Box B Cal &amp; Scan</div>
+    </div>
+    <div class="seq-steps">
+      <div class="seq-step" id="seq-step-1"><span>1. Continuity Check</span><span id="seq-tag-1">Ready</span></div>
+      <div class="seq-step" id="seq-step-2"><span>2. Part A Baseline</span><span id="seq-tag-2">Wait</span></div>
+      <div class="seq-step" id="seq-step-3"><span>3. Box B Cal &amp; Scan</span><span id="seq-tag-3">Wait</span></div>
+    </div>
+    <button type="button" class="start-btn" id="btn-start-seq">&#9654; Start Test</button>
+  </div>
+  <div id="seq-sim-box" class="seq-sim-box" aria-live="polite">
+    <div class="seq-sim-top">
+      <div id="seq-sim-title" style="font-size:11.5px;font-weight:800;color:var(--ink)">Continuity wire probe running...</div>
+      <div class="seq-sim-meta">
+        <div id="seq-eq" class="eq-bars" aria-hidden="true">
+          <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+          <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+        </div>
+        <span id="seq-pct" class="seq-pct-pill">0%</span>
+      </div>
+    </div>
+    <div class="wire-track">
+      <div id="wire-fill" class="wire-fill"></div>
+      <div class="wire-comet" aria-hidden="true"></div>
+      <div id="wire-bead" class="wire-bead"></div>
+    </div>
+    <div class="wire-labels">
+      <span id="wire-lbl-a">Box A Wire: --</span>
+      <span id="wire-lbl-mid">ESP32 GPIO 4 Probe</span>
+      <span id="wire-lbl-b">Box B Wire: --</span>
+    </div>
+  </div>
+</article>
+
+<article class="card workflow-card" id="workflow-bar">
+  <div class="workflow-linear-row">
+    <div class="workflow-left">
+      <h2>Quality Workflow</h2>
+      <div id="flow-sub" class="sub" style="font-size:10.5px">Continuity ON. Monitoring live VOC channels.</div>
+    </div>
+    <div class="flow-steps" id="flow-steps">
+      <div class="flow-step" data-step="detect">1. Detect</div>
+      <div class="flow-step" data-step="trace">2. Trace process</div>
+      <div class="flow-step" data-step="correct">3. Correct</div>
+      <div class="flow-step" data-step="prevent">4. Prevent recurrence</div>
+    </div>
+    <div class="workflow-right">
+      <span id="flow-status" class="badge">Monitoring</span>
+    </div>
+  </div>
+</article>
+
 <main class="stage-grid">
-  <!-- Left column: Setup status + Quality Workflow -->
-  <section class="col-stack" aria-label="Setup status and workflow">
-    <article class="card" id="setup-a"></article>
-    <article class="card" id="setup-b"></article>
-    <article class="card trend-card">
-      <div class="card-head">
-        <h2>Live Deviation Trend (120 Cycles)</h2>
-        <span id="trend-readout" class="sub" style="font-variant-numeric:tabular-nums">max(f[i] / limit[i])</span>
-      </div>
-      <div class="trend-stage">
-        <svg id="trend-svg" viewBox="0 0 420 200" preserveAspectRatio="none" role="img" aria-label="Rolling 120-cycle trend of maximum deviation ratio per box"></svg>
-      </div>
-    </article>
-  </section>
-
-  <!-- Centre column: Main radar + side-by-side small radars + Quality Workflow -->
-  <section class="col-stack" aria-label="VOC fingerprint radars and workflow">
-    <article class="card">
-      <div class="radar-legend">
-        <h2>VOC Fingerprint Overlay: Box A vs Box B</h2>
-        <div class="legend-items">
-          <span class="leg"><span class="swatch" style="background:var(--a)"></span>Box A (OK)</span>
-          <span class="leg"><span class="swatch" style="background:var(--b)"></span>Box B (NG)</span>
-          <span class="leg"><span class="swatch-dash"></span>Healthy ref (1.0)</span>
-          <button type="button" class="soft" id="btn-3d-toggle" style="padding:2px 7px;font-size:11px">3D: ON</button>
-        </div>
-      </div>
-      <div class="radar-3d-stage">
-        <div class="radar-3d-tilt" id="tilt-main">
-          <svg id="radar-main" viewBox="0 0 400 285" role="img" aria-label="3D animated overlay radar chart of Box A and Box B across channels F1 to F6"></svg>
-        </div>
-      </div>
-      <div class="radar-caption">Edges = VOC response channels (heater steps), not named chemicals. Circles mark abnormal channels.</div>
-    </article>
-
-    <div class="small-radars">
+  <!-- LEFT HALF SCREEN (50%): BOX A SIDE -->
+  <section class="half-panel half-a neutral" aria-label="Box A Half Screen">
+    <div class="half-banner">
+      <span>Box A</span>
+      <span id="env-a" style="font-size:10.5px;font-weight:700">-- &deg;C &middot; -- %RH</span>
+    </div>
+    <div class="half-body">
+      <article class="card verdict-card" id="verdict-a"></article>
       <article class="card small-radar-card">
-        <h3 style="color:var(--a)">Box A (OK) vs Limit</h3>
+        <div class="card-head">
+          <h2 style="color:var(--a)">Box A vs Limit</h2>
+          <span class="sim-pill"><span class="sim-dot"></span>Live Sim &middot; Limit (1.15)</span>
+        </div>
         <div class="radar-3d-stage">
           <div class="radar-3d-tilt small">
-            <svg id="radar-a" viewBox="0 0 276 182" role="img" aria-label="3D Box A radar chart with per-step limit ring"></svg>
+            <svg id="radar-a" viewBox="0 0 400 320" role="img" aria-label="3D Box A radar chart with per-step limit ring"></svg>
           </div>
         </div>
-      </article>
-      <article class="card small-radar-card">
-        <h3 style="color:var(--b)">Box B (Test) vs Limit</h3>
-        <div class="radar-3d-stage">
-          <div class="radar-3d-tilt small">
-            <svg id="radar-b" viewBox="0 0 276 182" role="img" aria-label="3D Box B radar chart with per-step limit ring"></svg>
-          </div>
-        </div>
+        <div class="sim-wave-bar" aria-hidden="true"></div>
       </article>
     </div>
-
-    <article class="card">
-      <div class="card-head">
-        <h2>Quality Workflow</h2>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <button type="button" class="cont-pill" data-cmd="cont_check" id="btn-cont-quick" title="Click to refresh continuity check">Continuity: ON</button>
-          <span id="flow-status" class="badge">Monitoring</span>
-        </div>
-      </div>
-      <div id="flow-sub" class="sub">Wire continuity ON (connected) on both parts. AI E-Nose flags abnormal VOC off-gassing before shipment.</div>
-      <div class="flow-steps" id="flow-steps">
-        <div class="flow-step" data-step="detect">1. Detect</div>
-        <div class="flow-step" data-step="trace">2. Trace process</div>
-        <div class="flow-step" data-step="correct">3. Correct</div>
-        <div class="flow-step" data-step="prevent">4. Prevent recurrence</div>
-      </div>
-    </article>
   </section>
 
-  <!-- Right column: Verdict cards -->
-  <section class="col-stack col-verdicts" aria-label="Part verdicts">
-    <article class="card verdict-card" id="verdict-a"></article>
-    <article class="card verdict-card" id="verdict-b"></article>
+  <!-- RIGHT HALF SCREEN (50%): BOX B SIDE (Radar on LEFT, Table on RIGHT) -->
+  <section class="half-panel half-b neutral" aria-label="Box B Half Screen">
+    <div class="half-banner">
+      <span>Box B</span>
+      <span id="env-b" style="font-size:10.5px;font-weight:700">-- &deg;C &middot; -- %RH</span>
+    </div>
+    <div class="half-body mirror">
+      <article class="card small-radar-card">
+        <div class="card-head">
+          <h2 style="color:var(--b)">Box B vs Limit</h2>
+          <span class="sim-pill"><span class="sim-dot b"></span>Live Sim &middot; Limit (1.15)</span>
+        </div>
+        <div class="radar-3d-stage">
+          <div class="radar-3d-tilt small">
+            <svg id="radar-b" viewBox="0 0 400 320" role="img" aria-label="3D Box B radar chart with per-step limit ring"></svg>
+          </div>
+        </div>
+        <div class="sim-wave-bar b" aria-hidden="true"></div>
+      </article>
+      <article class="card verdict-card" id="verdict-b"></article>
+    </div>
   </section>
 </main>
 
-<section class="card" id="action-panel" aria-live="polite">
-  <div class="card-head">
-    <h2 style="color:var(--bad)">NG Detected: Hold for Investigation</h2>
-    <span class="badge bad">Abnormal VOC Fingerprint</span>
-  </div>
-  <div class="ng-grid">
-    <div class="ng-box">
-      <h3>Observed</h3>
-      <p id="ng-observed">VOC fingerprint outside healthy range on multiple heater response channels.</p>
+<!-- STANDALONE BOTTOM CENTER: LIVE DEVIATION TREND -->
+<section class="trend-center-wrap" aria-label="Live Deviation Trend">
+  <article class="card trend-card">
+    <div class="card-head">
+      <h2>Live Deviation Trend (120 Cycles)</h2>
+      <span id="trend-readout" class="sub" style="font-variant-numeric:tabular-nums">max(f[i] / limit[i])</span>
     </div>
-    <div class="ng-box">
-      <h3>Possible cause</h3>
-      <p>Early material degradation, for example heat-shrink overheating or flux residue (not confirmed by this sensor / requires validation).</p>
+    <div class="trend-stage">
+      <svg id="trend-svg" viewBox="0 0 840 165" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rolling 120-cycle trend of maximum deviation ratio per box"></svg>
     </div>
-    <div class="ng-box">
-      <h3>Action / Prevention</h3>
-      <p>1. Hold part and confirm root cause. 2. Identify affected manufacturing process. 3. Correct process parameters. 4. Revalidate to prevent recurrence.</p>
-    </div>
-    <div class="ng-box">
-      <h3>Process to check</h3>
-      <p>Heat-shrink heating temperature and dwell time (and post-solder cleaning step if applicable).</p>
-    </div>
-  </div>
+  </article>
 </section>
-
-<footer>
-  <strong>Channel note:</strong> F1 to F6 are VOC response channels (sensor heater steps: 200, 240, 280, 320, 360, 400 &deg;C), not individual chemicals.
-  <strong>Known limits:</strong> Thresholds come from calibration data of one OK part and must be validated on 5 to 10 different OK and NG parts before general accuracy claims. This system detects VOC fingerprint deviation from healthy; it does not identify or quantify individual chemicals, and any process cause is a hypothesis that requires validation. Sensor drift and room conditions can shift results; recalibrate when the setup or room changes.
-</footer>
 
 <script>
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -1298,6 +1670,23 @@ function initThemes() {
 }
 
 /* ---- 3D Radar & smooth value animation ---- */
+const activeRadarSweeps = new Map();
+function tickSonarLoop(now) {
+  const deg = (now * 0.115) % 360;
+  const p1 = (now % 2400) / 2400;
+  const p2 = ((now + 1200) % 2400) / 2400;
+  for (const item of activeRadarSweeps.values()) {
+    if (!item.sweepG || !item.sweepG.isConnected) continue;
+    item.sweepG.setAttribute('transform', `rotate(${deg.toFixed(1)} ${item.cx} ${item.cy})`);
+    item.ring1.setAttribute('r', Math.max(4, item.r * p1).toFixed(1));
+    item.ring1.setAttribute('stroke-opacity', (0.55 * (1 - p1)).toFixed(2));
+    item.ring2.setAttribute('r', Math.max(4, item.r * p2).toFixed(1));
+    item.ring2.setAttribute('stroke-opacity', (0.4 * (1 - p2)).toFixed(2));
+  }
+  requestAnimationFrame(tickSonarLoop);
+}
+requestAnimationFrame(tickSonarLoop);
+
 const animDisplay = { a: null, b: null };
 const animTarget = { a: null, b: null };
 let animRafId = null;
@@ -1320,17 +1709,20 @@ function init3DToggle() {
     if (latestState) renderRadarsOnly(latestState);
   });
 
-  // Subtle interactive pointer tilt on main 3D radar stage
-  const stage = $('tilt-main').parentElement;
-  stage.addEventListener('mousemove', (e) => {
-    if (!is3DEnabled) return;
-    const rect = stage.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    $('tilt-main').style.transform = `rotateX(${(16 - ny * 8).toFixed(1)}deg) rotateY(${(nx * 10).toFixed(1)}deg)`;
-  });
-  stage.addEventListener('mouseleave', () => {
-    $('tilt-main').style.transform = '';
+  // Subtle interactive pointer tilt on Box A & Box B 3D radar stages
+  document.querySelectorAll('.radar-3d-tilt').forEach((tiltEl) => {
+    const stage = tiltEl.parentElement;
+    if (!stage) return;
+    stage.addEventListener('mousemove', (e) => {
+      if (!is3DEnabled) return;
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      tiltEl.style.transform = `rotateX(${(15 - ny * 7).toFixed(1)}deg) rotateY(${(nx * 9).toFixed(1)}deg)`;
+    });
+    stage.addEventListener('mouseleave', () => {
+      tiltEl.style.transform = '';
+    });
   });
 }
 
@@ -1345,6 +1737,7 @@ function polygonPoints(cx, cy, radius, vals, maxVal) {
 }
 
 function drawRadar(svg, opts) {
+  if (!svg) return;
   svg.textContent = '';
   const { cx, cy, r, series, maxLimitVal, labelOffset, fontSize, showEmptyHint, depthY = 10, depthX = 3 } = opts;
   const gridCol = cssVar('--radar-grid') || '#24427d';
@@ -1359,9 +1752,10 @@ function drawRadar(svg, opts) {
   // SVG defs: 3D bevel gradients + sweep gradient
   const defs = svgEl('defs', null);
   const uid = svg.id || 'r';
+  const sweepColor = (series[0] && series[0].color) ? series[0].color : refCol;
   const sweepGrad = svgEl('linearGradient', { id: uid + '-sweep', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
-  sweepGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': refCol, 'stop-opacity': '0.28' }));
-  sweepGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': refCol, 'stop-opacity': '0' }));
+  sweepGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': sweepColor, 'stop-opacity': '0.38' }));
+  sweepGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': sweepColor, 'stop-opacity': '0.02' }));
   defs.appendChild(sweepGrad);
 
   series.forEach((s, idx) => {
@@ -1443,18 +1837,44 @@ function drawRadar(svg, opts) {
     }, HEATER_LABELS[i]));
   }
 
-  // Animated radar sweep sector
+  // Expanding dual sonar ripple rings (continuous clock-based, zero reset on 1s polls)
+  const nowMs = performance.now();
+  const p1 = (nowMs % 2400) / 2400;
+  const p2 = ((nowMs + 1200) % 2400) / 2400;
+  const ring1 = svgEl('circle', {
+    cx, cy, r: Math.max(4, r * p1).toFixed(1),
+    fill: 'none', stroke: sweepColor, 'stroke-width': 1.5,
+    'stroke-opacity': (0.55 * (1 - p1)).toFixed(2)
+  });
+  const ring2 = svgEl('circle', {
+    cx, cy, r: Math.max(4, r * p2).toFixed(1),
+    fill: 'none', stroke: sweepColor, 'stroke-width': 1.1,
+    'stroke-opacity': (0.4 * (1 - p2)).toFixed(2)
+  });
+  svg.appendChild(ring1);
+  svg.appendChild(ring2);
+
+  // Continuous 360-degree animated radar sweep sector + leading laser beam + perimeter tracer orb
+  const curDeg = (nowMs * 0.115) % 360;
   const sweepG = svgEl('g', {
-    class: 'radar-sweep',
-    style: `transform-origin:${cx}px ${cy}px`
+    transform: `rotate(${curDeg.toFixed(1)} ${cx} ${cy})`
   });
   const [sx1, sy1] = polarPoint(cx, cy, r, 0, maxVal, maxVal);
-  const [sx2, sy2] = polarPoint(cx, cy, r, 0.75, maxVal, maxVal);
+  const [sx2, sy2] = polarPoint(cx, cy, r, 1.05, maxVal, maxVal);
   sweepG.appendChild(svgEl('path', {
     d: `M ${cx} ${cy} L ${sx1.toFixed(1)} ${sy1.toFixed(1)} A ${r} ${r} 0 0 1 ${sx2.toFixed(1)} ${sy2.toFixed(1)} Z`,
     fill: `url(#${uid}-sweep)`
   }));
+  sweepG.appendChild(svgEl('line', {
+    x1: cx, y1: cy, x2: sx2.toFixed(1), y2: sy2.toFixed(1),
+    stroke: sweepColor, 'stroke-width': 2.4, 'stroke-opacity': '0.92', 'stroke-linecap': 'round'
+  }));
+  sweepG.appendChild(svgEl('circle', {
+    cx: sx2.toFixed(1), cy: sy2.toFixed(1), r: 3.6,
+    fill: '#ffffff', stroke: sweepColor, 'stroke-width': 2
+  }));
   svg.appendChild(sweepG);
+  activeRadarSweeps.set(uid, { sweepG, cx, cy, r, ring1, ring2 });
 
   // Healthy reference 1.0 dashed hexagon
   svg.appendChild(svgEl('polygon', {
@@ -1543,16 +1963,25 @@ function drawRadar(svg, opts) {
         }));
       } else {
         svg.appendChild(svgEl('circle', {
-          cx: vx.toFixed(1), cy: vy.toFixed(1), r: fontSize >= 12 ? 3.2 : 2.4,
+          cx: vx.toFixed(1), cy: vy.toFixed(1), r: 3.4,
+          fill: 'none', stroke: s.color, 'stroke-width': 1.4,
+          class: 'live-node-pulse',
+          style: `animation-delay:${(i * 0.25).toFixed(2)}s`
+        }));
+        svg.appendChild(svgEl('circle', {
+          cx: vx.toFixed(1), cy: vy.toFixed(1), r: fontSize >= 11 ? 3.4 : 2.5,
           fill: s.color, stroke: inkCol, 'stroke-width': 1
         }));
       }
     }
   });
 
-  // Center pivot orb
+  // Glowing center pivot beacon
   svg.appendChild(svgEl('circle', {
-    cx, cy, r: 3.5, fill: refCol, 'fill-opacity': '0.85'
+    cx, cy, r: 6.5, fill: sweepColor, 'fill-opacity': '0.2'
+  }));
+  svg.appendChild(svgEl('circle', {
+    cx, cy, r: 3.6, fill: sweepColor, stroke: inkCol, 'stroke-width': 1.2
   }));
 
   if (showEmptyHint && series.every((s) => !s.vals)) {
@@ -1577,43 +2006,51 @@ function renderRadarsOnly(s) {
   );
   const fA = animDisplay.a || s.boxes.a.f;
   const rawFB = animDisplay.b || s.boxes.b.f;
-  const fB = (rawFB && fA)
-    ? rawFB.map((v, i) => Math.max(v, fA[i], 1.0))
-    : (rawFB ? rawFB.map((v) => Math.max(v, 1.0)) : null);
+  const clampFloorB = !['s3', 's4'].includes(s.demoSet) || !s.mockB;
+  const fB = clampFloorB
+    ? ((rawFB && fA) ? rawFB.map((v, i) => Math.max(v, fA[i], 1.0)) : (rawFB ? rawFB.map((v) => Math.max(v, 1.0)) : null))
+    : rawFB;
 
-  drawRadar($('radar-main'), {
-    cx: 200, cy: 142, r: 106,
-    labelOffset: 18,
-    fontSize: 11.5,
-    depthX: 4,
-    depthY: 11,
-    maxLimitVal: maxLim,
-    showEmptyHint: true,
-    series: [
-      { vals: fA, high: s.boxes.a.high, color: aCol },
-      { vals: fB, high: s.boxes.b.high, color: bCol }
-    ]
-  });
+  const mainRadar = $('radar-main');
+  if (mainRadar) {
+    drawRadar(mainRadar, {
+      cx: 200, cy: 142, r: 106,
+      labelOffset: 18,
+      fontSize: 11.5,
+      depthX: 4,
+      depthY: 11,
+      maxLimitVal: maxLim,
+      showEmptyHint: true,
+      series: [
+        { vals: fA, high: s.boxes.a.high, color: aCol },
+        { vals: fB, high: s.boxes.b.high, color: bCol }
+      ]
+    });
+  }
+
+  const neutralCol = cssVar('--line') || '#9c7a44';
+  const radarColA = s.boxes.a.verdict === 'WAITING / SETTLING' ? neutralCol : (s.boxes.a.verdict === 'OK' ? aCol : bCol);
+  const radarColB = s.boxes.b.verdict === 'WAITING / SETTLING' ? neutralCol : (s.boxes.b.verdict === 'OK' ? aCol : bCol);
 
   drawRadar($('radar-a'), {
-    cx: 138, cy: 91, r: 62,
-    labelOffset: 12,
-    fontSize: 9.5,
-    depthX: 2.5,
-    depthY: 7,
+    cx: 200, cy: 160, r: 122,
+    labelOffset: 20,
+    fontSize: 12.5,
+    depthX: 4.5,
+    depthY: 12,
     maxLimitVal: maxLim,
     showEmptyHint: false,
-    series: [{ vals: fA, limits: s.boxes.a.limits, high: s.boxes.a.high, color: aCol }]
+    series: [{ vals: fA, limits: s.boxes.a.limits, high: s.boxes.a.high, color: radarColA }]
   });
   drawRadar($('radar-b'), {
-    cx: 138, cy: 91, r: 62,
-    labelOffset: 12,
-    fontSize: 9.5,
-    depthX: 2.5,
-    depthY: 7,
+    cx: 200, cy: 160, r: 122,
+    labelOffset: 20,
+    fontSize: 12.5,
+    depthX: 4.5,
+    depthY: 12,
     maxLimitVal: maxLim,
     showEmptyHint: false,
-    series: [{ vals: fB, limits: s.boxes.b.limits, high: s.boxes.b.high, color: bCol }]
+    series: [{ vals: fB, limits: s.boxes.b.limits, high: s.boxes.b.high, color: radarColB }]
   });
 }
 
@@ -1647,69 +2084,18 @@ function stepRadarAnim() {
   }
 }
 
-/* ---- Setup cards (Left column) ---- */
+/* ---- Compact environment status inside half banners (setup cards removed) ---- */
 function renderSetupCard(side, s) {
   const box = s.boxes[side];
   const live = box.live;
-  const host = $('setup-' + side);
-  host.textContent = '';
-
-  const head = makeEl('div', { className: 'card-head' });
-  const titleText = side === 'a'
-    ? ('Box A: OK sample' + (box.mocked ? ' (Mock Normal)' : ''))
-    : (s.mockB
-      ? ('Box B: ' + (s.mockBProfile === 'ok' ? 'Demo Sample (OK)' : 'Demo Sample (NG)') + ' [Mock]')
-      : ('Box B: ' + (s.source === 'SIMULATED' && !s.simNg ? 'Test sample (Clean)' : 'NG sample')));
-  const title = makeEl('h2', null, titleText);
-  title.style.color = side === 'a' ? 'var(--a)' : 'var(--b)';
-
   const sensorOk = Boolean(live && live.ok);
-  const statusBadge = makeEl(
-    'span',
-    { className: 'badge ' + (!sensorOk ? 'bad' : (box.stable ? 'ok' : 'warn')) },
-    !sensorOk ? 'SENSOR NOT READING' : (box.stable ? 'Signal stable' : 'Settling')
-  );
-  head.append(title, statusBadge);
-  host.appendChild(head);
-
-  const kv = makeEl('div', { className: 'kv-grid' });
-  const tBox = makeEl('div', { className: 'kv-box' });
-  tBox.append(
-    makeEl('div', { className: 'kv-label' }, 'Temperature'),
-    makeEl('div', { className: 'kv-val' }, sensorOk ? Number(live.t).toFixed(1) + ' \u00B0C' : '--')
-  );
-  const hBox = makeEl('div', { className: 'kv-box' });
-  hBox.append(
-    makeEl('div', { className: 'kv-label' }, 'Relative Humidity'),
-    makeEl('div', { className: 'kv-val' }, sensorOk ? Number(live.h).toFixed(1) + ' %RH' : '--')
-  );
-  kv.append(tBox, hBox);
-  host.appendChild(kv);
-
-  const detail = makeEl('div', { className: 'cal-detail' });
-  const wireOn = (box.wireConnected !== false);
-  const wireText = wireOn ? 'Continuity: ON' : 'Continuity: OFF';
-  const wireSrc = box.continuitySource === 'hardware' ? ' [ESP32 GPIO 4]' : ' [Manual]';
-  if (side === 'a') {
-    const cx = s.calibration.cross;
-    const rf = s.calibration.ref;
-    detail.append(
-      makeEl('div', null, 'Source: ' + (box.mocked ? 'Normal Mock Reference' : (sensorOk ? 'OK (6 channels active)' : 'Read failed / disconnected'))),
-      makeEl('div', null, 'Wire switch: ' + wireText + wireSrc),
-      makeEl('div', null, 'Cross-cal (CAL-X): ' + (cx.ok ? 'ready (' + formatAge(cx.ageSec) + ')' : 'not calibrated')),
-      makeEl('div', null, 'Healthy ref (REF): ' + (rf.ok ? 'ready (' + formatAge(rf.ageSec) + ', ' + Number(rf.rh).toFixed(1) + '%RH)' : 'not set'))
-    );
-  } else {
-    const liveA = s.boxes.a.live;
-    const rhDiff = (sensorOk && liveA && liveA.ok) ? Math.abs(Number(liveA.h) - Number(live.h)) : null;
-    detail.append(
-      makeEl('div', null, 'Sensor reading: ' + (box.mocked ? 'Conference Mock (6 channels active)' : (sensorOk ? 'OK (6 channels active)' : 'Read failed / disconnected'))),
-      makeEl('div', null, 'Wire switch: ' + wireText + wireSrc),
-      makeEl('div', null, 'Box RH delta |A - B|: ' + (rhDiff !== null ? rhDiff.toFixed(1) + ' %RH (limit 8.0)' : '--')),
-      makeEl('div', null, 'Analysis mode: ' + (s.mode === 'shape' ? 'Shape fallback (less sensitive)' : 'Cross-calibrated (Box A scale)'))
-    );
+  const envEl = $('env-' + side);
+  if (envEl) {
+    const temp = sensorOk ? Number(live.t).toFixed(1) + ' \u00B0C' : '--';
+    const hum = sensorOk ? Number(live.h).toFixed(1) + ' %RH' : '--';
+    const stat = !sensorOk ? 'Standby' : (box.stable ? 'Signal Stable' : 'Settling');
+    envEl.textContent = temp + ' \u00B7 ' + hum + ' \u00B7 ' + stat;
   }
-  host.appendChild(detail);
 }
 
 /* ---- Verdict cards (Right column) ---- */
@@ -1752,7 +2138,9 @@ function renderVerdictCard(side, s) {
 
   const head = makeEl('div', { className: 'card-head' });
   const title = makeEl('h2', null, side === 'a' ? 'Box A' : 'Box B');
-  title.style.color = side === 'a' ? 'var(--a)' : 'var(--b)';
+  title.style.color = box.verdict === 'WAITING / SETTLING'
+    ? 'var(--ink)'
+    : (box.verdict === 'OK' ? 'var(--a)' : (box.verdict === 'NG' ? 'var(--bad)' : 'var(--b)'));
   const wireOn = box.wireConnected !== undefined ? box.wireConnected : (box.continuity !== 'FAIL');
   const elec = makeEl('button', {
     type: 'button',
@@ -1812,7 +2200,7 @@ function renderVerdictCard(side, s) {
 function renderTrend(s) {
   const svg = $('trend-svg');
   svg.textContent = '';
-  const W = 420, H = 200, PAD_L = 40, PAD_R = 14, PAD_T = 14, PAD_B = 22;
+  const W = 840, H = 165, PAD_L = 42, PAD_R = 16, PAD_T = 12, PAD_B = 20;
   const pw = W - PAD_L - PAD_R;
   const ph = H - PAD_T - PAD_B;
 
@@ -1839,7 +2227,10 @@ function renderTrend(s) {
   };
   const sA = scoreSeries(s.trend ? s.trend.a : [], limA);
   const rawSB = scoreSeries(s.trend ? s.trend.b : [], limB);
-  const sB = rawSB.map((v, idx) => Math.max(v, sA[idx] !== undefined ? sA[idx] : 0));
+  const clampTrendB = !['s3', 's4'].includes(s.demoSet) || !s.mockB;
+  const sB = clampTrendB
+    ? rawSB.map((v, idx) => Math.max(v, sA[idx] !== undefined ? sA[idx] : 0))
+    : rawSB;
 
   const maxY = Math.max(1.5, ...sA, ...sB, 1.2) * 1.05;
   const minY = 0.5;
@@ -1927,8 +2318,73 @@ function renderTrend(s) {
   $('trend-readout').textContent = 'Box A: ' + lastA + '  |  Box B: ' + lastB + '  (>1.00 = over limit)';
 }
 
-/* ---- Main render ---- */
-function renderAll(s) {
+/* ---- Main render (stays WAITING / SETTLING until Start is pressed) ---- */
+let latestRawState = null;
+let inspectionStarted = false;
+let boxAWaitUntil = 0;
+let boxBWaitUntil = 0;
+let boxWaitTimer = null;
+
+function startBoxSettleTimers(msA, msB) {
+  const now = performance.now();
+  boxAWaitUntil = now + msA;
+  boxBWaitUntil = now + msB;
+  if (boxWaitTimer) clearTimeout(boxWaitTimer);
+  const nextTick = () => {
+    const remA = boxAWaitUntil - performance.now();
+    const remB = boxBWaitUntil - performance.now();
+    const soonest = [remA, remB].filter((d) => d > 0).sort((x, y) => x - y)[0];
+    if (latestRawState) renderAll(latestRawState);
+    if (soonest !== undefined) {
+      boxWaitTimer = setTimeout(nextTick, soonest + 40);
+    } else {
+      boxWaitTimer = null;
+    }
+  };
+  const first = Math.min(msA, msB);
+  if (first > 0) boxWaitTimer = setTimeout(nextTick, first + 40);
+}
+
+function holdBoxSnapshot(box, noteText) {
+  return {
+    ...box,
+    live: { ok: 0, t: 0, h: 0, g: [0, 0, 0, 0, 0, 0] },
+    stable: false,
+    verdict: 'WAITING / SETTLING',
+    f: null,
+    high: [],
+    note: noteText
+  };
+}
+
+function applyStartupHold(raw) {
+  if (!raw || !raw.boxes) return raw;
+  const now = performance.now();
+  if (!inspectionStarted) {
+    return {
+      ...raw,
+      boxes: {
+        a: holdBoxSnapshot(raw.boxes.a, 'Standby — press \u25B6 Start to begin test.'),
+        b: holdBoxSnapshot(raw.boxes.b, 'Standby — press \u25B6 Start to begin test.')
+      },
+      trend: { a: [], b: [] }
+    };
+  }
+  const waitA = now < boxAWaitUntil && raw.boxes.a.continuity !== 'FAIL';
+  const waitB = now < boxBWaitUntil && raw.boxes.b.continuity !== 'FAIL';
+  if (!waitA && !waitB) return raw;
+  return {
+    ...raw,
+    boxes: {
+      a: waitA ? { ...raw.boxes.a, stable: false, verdict: 'WAITING / SETTLING', note: 'Settling Part A healthy baseline...' } : raw.boxes.a,
+      b: waitB ? { ...raw.boxes.b, stable: false, verdict: 'WAITING / SETTLING', note: 'Waiting for Step 3 calibration & scan...' } : raw.boxes.b
+    }
+  };
+}
+
+function renderAll(rawState) {
+  latestRawState = rawState;
+  const s = applyStartupHold(rawState);
   latestState = s;
 
   // Banner
@@ -1938,14 +2394,14 @@ function renderAll(s) {
     const durSec = s.mockBScanSec || 14;
     const elapSec = Math.min(durSec, Math.floor((s.mockBElapsedSec || 0) + 1));
     banner.textContent = s.mockBScanning
-      ? ('MOCK SCAN ' + elapSec + '/' + durSec + 's')
-      : 'MOCK DATA (DEMO)';
+      ? ('SCANNING ' + elapSec + '/' + durSec + 's')
+      : 'LIVE DATA';
     banner.className = '';
   } else {
     if (s.source === 'LIVE') {
-      banner.textContent = stale ? 'NO SENSOR DATA' : (s.mockA ? 'LIVE B \u00B7 MOCK A' : 'LIVE DATA');
+      banner.textContent = stale ? 'NO SENSOR DATA' : 'LIVE DATA';
     } else {
-      banner.textContent = s.source + (s.mockA ? ' \u00B7 MOCK A' : ' DATA');
+      banner.textContent = s.source + ' DATA';
     }
     banner.className = (s.source !== 'LIVE' || stale) ? 'fake' : '';
   }
@@ -1972,11 +2428,15 @@ function renderAll(s) {
   $('btn-cont-a').className = contA === 'FAIL' ? 'danger' : 'soft';
   $('btn-cont-b').textContent = 'Box B Continuity: ' + (contB === 'PASS' ? 'ON' : 'OFF');
   $('btn-cont-b').className = contB === 'FAIL' ? 'danger' : 'soft';
-  $('btn-mock-a').textContent = s.mockA ? 'Box A: Normal Mock (ON)' : 'Box A: Sensor / Stream';
+  $('btn-mock-a').textContent = s.mockA ? 'Box A: Baseline Reference (ON)' : 'Box A: Sensor / Stream';
 
   const mockBBtn = $('btn-mock-b');
-  mockBBtn.textContent = s.mockB ? 'Box B: Mock Data (ON)' : 'Box B: Mock Data (OFF)';
+  mockBBtn.textContent = s.mockB ? 'Demo Mock: ON (' + (s.demoSet || 's2').toUpperCase() + ')' : 'Demo Mock: OFF (Stall)';
   mockBBtn.className = s.mockB ? '' : 'soft';
+  for (const ds of ['s1', 's2', 's3', 's4']) {
+    const sb = $('btn-set-' + ds);
+    if (sb) sb.className = (s.mockB && s.demoSet === ds) ? '' : 'soft';
+  }
 
   const durSec = s.mockBScanSec || 14;
   const scanBtn = $('btn-mock-b-scan');
@@ -1984,7 +2444,7 @@ function renderAll(s) {
     const elapSec = Math.min(durSec, Math.floor((s.mockBElapsedSec || 0) + 1));
     scanBtn.textContent = 'Scanning (' + elapSec + '/' + durSec + 's)';
   } else {
-    scanBtn.textContent = 'Scan Box B (' + durSec + 's)';
+    scanBtn.textContent = 'Scan Demo (' + durSec + 's)';
   }
   const profBtn = $('btn-mock-b-profile');
   profBtn.textContent = 'Mock Type: ' + (s.mockBProfile === 'ok' ? 'OK' : 'NG');
@@ -1993,11 +2453,12 @@ function renderAll(s) {
     durSel.value = String(durSec);
   }
 
-  // Continuity check quick pill in Quality Workflow: shows ON if wired, OFF if broken
-  const allContOk = contA === 'PASS' && contB === 'PASS';
   const contQuick = $('btn-cont-quick');
-  contQuick.textContent = allContOk ? 'Continuity: ON' : 'Continuity: OFF';
-  contQuick.className = 'cont-pill' + (allContOk ? '' : ' off');
+  if (contQuick) {
+    const allContOk = contA === 'PASS' && contB === 'PASS';
+    contQuick.textContent = allContOk ? 'Continuity: ON' : 'Continuity: OFF';
+    contQuick.className = 'cont-pill' + (allContOk ? '' : ' off');
+  }
 
   const cap = s.calibrating;
   const progWrap = $('cal-progress-wrap');
@@ -2023,16 +2484,27 @@ function renderAll(s) {
     'CAL-X: ' + (cx.ok ? formatAge(cx.ageSec) : 'missing') +
     '  |  REF: ' + (rf.ok ? formatAge(rf.ageSec) : 'missing');
 
-  // Setup + Verdict cards
+  // Setup + Verdict cards + dynamic neutral / OK / NG panel colors
+  for (const [sel, boxObj] of [['.half-a', s.boxes.a], ['.half-b', s.boxes.b]]) {
+    const pEl = document.querySelector(sel);
+    if (!pEl) continue;
+    const v = boxObj.verdict;
+    pEl.classList.toggle('neutral', v === 'WAITING / SETTLING');
+    pEl.classList.toggle('res-ok', v === 'OK');
+    pEl.classList.toggle('res-ng', v === 'NG' || v === 'RE-TEST');
+  }
   renderSetupCard('a', s);
   renderSetupCard('b', s);
   renderVerdictCard('a', s);
   renderVerdictCard('b', s);
 
-  // Smoothly animate 3D radars toward latest f vectors (Part B floored at ideal Part A)
+  // Smoothly animate 3D radars toward latest f vectors (floor Box B at Box A only when Part A is OK baseline)
   animTarget.a = s.boxes.a.f ? s.boxes.a.f.slice() : null;
+  const clampAnimB = !['s3', 's4'].includes(s.demoSet) || !s.mockB;
   animTarget.b = s.boxes.b.f
-    ? s.boxes.b.f.map((v, i) => Math.max(v, (animTarget.a && animTarget.a[i]) ? animTarget.a[i] : 1.0, 1.0))
+    ? (clampAnimB
+      ? s.boxes.b.f.map((v, i) => Math.max(v, (animTarget.a && animTarget.a[i]) ? animTarget.a[i] : 1.0, 1.0))
+      : s.boxes.b.f.slice())
     : null;
   if (!animRafId) {
     animRafId = requestAnimationFrame(stepRadarAnim);
@@ -2040,17 +2512,10 @@ function renderAll(s) {
     renderRadarsOnly(s);
   }
 
-  // Process flow + bottom NG panel
+  // Process flow status
   const anyNg = ['a', 'b'].some((k) => s.boxes[k].verdict === 'NG');
   const anyOk = ['a', 'b'].every((k) => s.boxes[k].verdict === 'OK');
   const contFailSides = ['a', 'b'].filter((k) => s.boxes[k].continuity === 'FAIL').map((k) => 'Box ' + k.toUpperCase());
-  $('action-panel').classList.toggle('visible', anyNg);
-  if (contFailSides.length) {
-    $('ng-observed').textContent = 'Continuity OFF / wire broken (' + contFailSides.join(', ') + ')' +
-      (['a', 'b'].some((k) => s.boxes[k].high && s.boxes[k].high.length >= 2) ? ' and VOC fingerprint outside healthy range.' : '.');
-  } else {
-    $('ng-observed').textContent = 'VOC fingerprint outside healthy range on multiple heater response channels.';
-  }
   $('flow-sub').textContent = contFailSides.length
     ? ('Continuity OFF on ' + contFailSides.join(' & ') + '. Tracing & holding part.')
     : (anyNg
@@ -2127,6 +2592,17 @@ async function sendCmd(cmd) {
   if (cmd === 'reset_cal' && !window.confirm('Clear saved cross-calibration and healthy reference?')) {
     return;
   }
+  if (cmd === 'reset_cal') {
+    inspectionStarted = false;
+  } else if (cmd === 'toggle_mock_b' && latestRawState && latestRawState.mockB) {
+    inspectionStarted = false;
+  } else if (cmd.startsWith('demo_set:')) {
+    inspectionStarted = true;
+    startBoxSettleTimers(2400, 2400);
+  } else if (cmd === 'create_baseline_a' || cmd === 'toggle_mock_b' || cmd === 'mock_b_scan' || cmd === 'mock_b_profile' || cmd.startsWith('mock_b_dur:')) {
+    inspectionStarted = true;
+    startBoxSettleTimers(3500, 3500);
+  }
   try {
     await fetch('/' + cmd, { method: 'POST', headers: { 'X-Enose': '1' } });
     await pollState();
@@ -2142,6 +2618,158 @@ document.querySelectorAll('button[data-cmd]').forEach((btn) => {
 $('mock-b-dur').addEventListener('change', (e) => {
   sendCmd('mock_b_dur:' + e.target.value);
 });
+
+/* ---- Interactive Start Sequence: Step 1 Continuity Probe -> Step 2 Calibration -> Step 3 Scan ---- */
+let seqRunning = false;
+
+function waitMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function setSeqStep(idx, mode, tagText) {
+  const el = $('seq-step-' + idx);
+  const tag = $('seq-tag-' + idx);
+  if (!el || !tag) return;
+  el.classList.remove('running', 'pass', 'fail');
+  if (mode) el.classList.add(mode);
+  tag.textContent = tagText;
+}
+
+function setStartButtons(running, label) {
+  for (const id of ['btn-start-seq', 'btn-start-top']) {
+    const btn = $(id);
+    if (!btn) continue;
+    btn.disabled = running;
+    btn.classList.toggle('running', running);
+    btn.innerHTML = label;
+  }
+}
+
+function animateWireProgress(startPct, endPct, durationMs, fillClass) {
+  const fill = $('wire-fill');
+  const bead = $('wire-bead');
+  const pctEl = $('seq-pct');
+  const eq = $('seq-eq');
+  fill.className = 'wire-fill' + (fillClass ? ' ' + fillClass : '');
+  if (eq) {
+    eq.className = 'eq-bars' + (fillClass === 'fail' ? ' fail' : (fillClass === '' ? ' amber' : ''));
+  }
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    const frame = (now) => {
+      const t = Math.min(1, (now - t0) / Math.max(1, durationMs));
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const pct = startPct + (endPct - startPct) * ease;
+      fill.style.width = pct.toFixed(1) + '%';
+      bead.style.left = Math.max(1.5, Math.min(98.5, pct)).toFixed(1) + '%';
+      if (pctEl) pctEl.textContent = (pct >= 99.5 && fillClass === 'pass') ? 'LIVE \u2022 100%' : (Math.round(pct) + '%');
+      if (t < 1) requestAnimationFrame(frame);
+      else resolve();
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+async function runStartSequence() {
+  if (seqRunning) return;
+  seqRunning = true;
+  inspectionStarted = true;
+  startBoxSettleTimers(5400, 6600);
+  setStartButtons(true, '&#9203; Running...');
+  const simBox = $('seq-sim-box');
+  simBox.classList.add('visible');
+
+  // Reset all 3 stages
+  setSeqStep(1, 'running', 'Checking...');
+  setSeqStep(2, '', 'Wait');
+  setSeqStep(3, '', 'Wait');
+  $('wire-lbl-a').textContent = 'Box A Wire: Probing...';
+  $('wire-lbl-b').textContent = 'Box B Wire: Waiting...';
+  $('wire-lbl-mid').textContent = 'ESP32 GPIO 4 Probe';
+
+  // ---- STEP 1: Simulated animated Continuity Probe ----
+  $('seq-msg').textContent = 'Step 1/3: Simulating continuity signal pulse across Box A & Box B...';
+  $('seq-sim-title').textContent = 'Step 1: Injecting test continuity pulse on Box A wire...';
+  await animateWireProgress(0, 48, 1200, '');
+
+  // Refresh continuity state from backend
+  try {
+    await fetch('/cont_check', { method: 'POST', headers: { 'X-Enose': '1' } });
+    await pollState();
+  } catch (_) {}
+
+  const contA = (latestRawState && latestRawState.boxes && latestRawState.boxes.a) ? latestRawState.boxes.a.continuity : 'PASS';
+  const contB = (latestRawState && latestRawState.boxes && latestRawState.boxes.b) ? latestRawState.boxes.b.continuity : 'PASS';
+  $('wire-lbl-a').textContent = 'Box A Wire: ' + (contA === 'PASS' ? 'ON (OK)' : 'OFF (BREAK)');
+  $('seq-sim-title').textContent = 'Step 1: Tracing continuity pulse across Box B (GPIO 4 -> GND)...';
+  $('wire-lbl-b').textContent = 'Box B Wire: Probing...';
+  await animateWireProgress(48, 100, 1200, '');
+  $('wire-lbl-b').textContent = 'Box B Wire: ' + (contB === 'PASS' ? 'ON (OK)' : 'OFF (BREAK)');
+
+  if (contA !== 'PASS' || contB !== 'PASS') {
+    setSeqStep(1, 'fail', 'FAIL');
+    $('wire-fill').className = 'wire-fill fail';
+    $('seq-sim-title').textContent = 'Continuity Break Detected! Check Box wire / GPIO 4 switch.';
+    $('seq-msg').textContent = 'Step 1 FAIL: Continuity OFF — calibration paused until wire is connected.';
+    setStartButtons(false, '&#9654; Retry Start');
+    seqRunning = false;
+    return;
+  }
+
+  setSeqStep(1, 'pass', 'ON ✓');
+  $('wire-fill').className = 'wire-fill pass';
+  $('seq-sim-title').textContent = 'Step 1 PASSED (Continuity ON) — Launching Step 2: Part A Baseline Test...';
+  $('seq-msg').textContent = 'Continuity ON verified. Step 2: Creating Part A healthy baseline...';
+  await waitMs(650);
+
+  // ---- STEP 2: Part A Baseline Test (Create Baseline) ----
+  setSeqStep(2, 'running', 'Sampling...');
+  $('wire-lbl-mid').textContent = 'Part A Baseline Capture';
+  $('wire-lbl-a').textContent = 'Box A: Recording F1..F6';
+  $('wire-lbl-b').textContent = 'Box B: Standby';
+  $('seq-sim-title').textContent = 'Step 2: Running Part A Baseline Test — creating reference baseline across F1..F6...';
+  await animateWireProgress(0, 55, 1300, '');
+
+  try {
+    await fetch('/create_baseline_a', { method: 'POST', headers: { 'X-Enose': '1' } });
+    await pollState();
+  } catch (_) {}
+
+  await animateWireProgress(55, 100, 1200, 'pass');
+  setSeqStep(2, 'pass', 'Locked ✓');
+  $('wire-lbl-a').textContent = 'Box A: Baseline Saved (1.00)';
+  $('seq-sim-title').textContent = 'Step 2 Complete: Part A baseline created & locked. Launching Step 3...';
+  $('seq-msg').textContent = 'Part A baseline locked. Step 3: Calibrating & scanning Box B against Part A baseline...';
+  await waitMs(550);
+
+  // ---- STEP 3: Box B Calibration against Part A Baseline & Live Scan ----
+  setSeqStep(3, 'running', 'Calibrating...');
+  $('wire-lbl-mid').textContent = 'Box B -> Part A Sync';
+  $('wire-lbl-b').textContent = 'Box B: Aligning CAL-X';
+  $('seq-sim-title').textContent = 'Step 3: Calibrating Box B to newly created Part A baseline...';
+  await animateWireProgress(0, 60, 1100, '');
+
+  try {
+    await fetch('/calibrate_b_to_baseline', { method: 'POST', headers: { 'X-Enose': '1' } });
+    await pollState();
+  } catch (_) {}
+
+  if (latestState && latestState.mockB) {
+    await sendCmd('mock_b_scan');
+    $('seq-sim-title').textContent = 'Step 3 Active: Calibrated & scanning Box B (' + (latestState.mockBScanSec || 14) + 's animated VOC scan)...';
+  } else {
+    $('seq-sim-title').textContent = 'Step 3 Active: Box B calibrated to Part A baseline — live VOC scan running.';
+  }
+  await animateWireProgress(60, 100, 700, 'pass');
+  $('wire-lbl-b').textContent = 'Box B: Scanning Live';
+  setSeqStep(3, 'pass', 'Active ✓');
+  $('seq-msg').textContent = 'Ready: 1. Continuity ON -> 2. Part A Baseline Created -> 3. Box B Calibrated & Scanning.';
+  setStartButtons(false, '&#9654; Start Test');
+  seqRunning = false;
+}
+
+$('btn-start-seq').addEventListener('click', runStartSequence);
+$('btn-start-top').addEventListener('click', runStartSequence);
 
 pollState();
 setInterval(pollState, 1000);

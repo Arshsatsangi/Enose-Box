@@ -452,6 +452,57 @@ class TestEngine(unittest.TestCase):
         self.assertTrue(all(1.0 <= v <= 1.15 for v in st["boxes"]["b"]["f"]))
         eng.command("toggle_mock_b")
 
+    def test_box_a_stays_ok_when_box_b_humidity_differs(self):
+        eng = dashboard.Engine(None, "LIVE", calib_cycles=30, mock_a=True, auto_mock_a=True)
+        clean_b = [140000, 105000, 75000, 55000, 42000, 32000]
+        dead_a = {"ok": 0, "t": 0.0, "h": 0.0, "g": [0, 0, 0, 0, 0, 0]}
+        for i in range(10):
+            eng.add({"n": i, "a": dict(dead_a), "b": {"ok": 1, "t": 27.0, "h": 50.5, "c": 1, "g": list(clean_b)}})
+        eng.command("quick_cal")
+        # Box B ambient RH drops by 12.3% (like 50.5% -> 38.2%)
+        for i in range(10, 18):
+            eng.add({"n": i, "a": dict(dead_a), "b": {"ok": 1, "t": 27.3, "h": 38.2, "c": 1, "g": list(clean_b)}})
+        st = eng.state()
+        self.assertEqual(st["boxes"]["a"]["verdict"], "OK")
+        self.assertEqual(st["boxes"]["b"]["verdict"], "RE-TEST")
+
+    def test_create_baseline_a_and_calibrate_b_to_baseline(self):
+        eng = dashboard.Engine(None, "LIVE", calib_cycles=10, mock_a=False)
+        self.assertFalse(eng.is_calibrated())
+        eng.command("create_baseline_a")
+        st1 = eng.state()
+        self.assertTrue(st1["calibration"]["ref"]["ok"])
+        self.assertEqual(st1["boxes"]["a"]["verdict"], "OK")
+        self.assertIsNotNone(st1["boxes"]["a"]["f"])
+
+        # Step 3: calibrate Box B to Part A baseline
+        eng.command("calibrate_b_to_baseline")
+        st2 = eng.state()
+        self.assertTrue(st2["calibration"]["cross"]["ok"])
+        self.assertTrue(eng.is_calibrated())
+
+    def test_four_conference_demo_sets_s1_to_s4(self):
+        eng = dashboard.Engine(None, "LIVE", calib_cycles=10, mock_a=True)
+        eng.command("mock_b_dur:7")
+        expected = {
+            "s1": ("OK", "OK"),
+            "s2": ("OK", "NG"),
+            "s3": ("NG", "OK"),
+            "s4": ("NG", "NG"),
+        }
+        for ds, (exp_a, exp_b) in expected.items():
+            eng.command("demo_set:" + ds)
+            with eng.lock:
+                t0 = 4000.0
+                eng._start_mock_b_scan_locked(now=t0)
+            for sec in range(0, 9):
+                eng.step_mock_b(now=t0 + sec)
+            st = eng.state()
+            self.assertEqual(st["demoSet"], ds)
+            self.assertEqual(st["boxes"]["a"]["verdict"], exp_a, ds)
+            self.assertEqual(st["boxes"]["b"]["verdict"], exp_b, ds)
+        eng.command("toggle_mock_b")
+
 
 if __name__ == "__main__":
     unittest.main()
