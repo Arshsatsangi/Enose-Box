@@ -279,6 +279,15 @@ class TestEngine(unittest.TestCase):
             )
             with urllib.request.urlopen(req, timeout=3) as resp:
                 self.assertEqual(resp.status, 200)
+            for asset_path, exp_ct in (
+                ("/assets/pelectro-banner.jpg", "image/jpeg"),
+                ("/assets/pelectro-banner-blue.png", "image/png"),
+                ("/assets/pelectro-logo.png", "image/png"),
+            ):
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}{asset_path}", timeout=3) as aresp:
+                    self.assertEqual(aresp.status, 200)
+                    self.assertEqual(aresp.headers.get("Content-Type"), exp_ct)
+                    self.assertGreater(len(aresp.read()), 1000)
             st = eng.state()
             self.assertTrue(st["mockA"])
             self.assertFalse(st["boxes"]["b"]["wireConnected"])
@@ -450,6 +459,15 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(st["mockBProfile"], "ok")
         self.assertEqual(st["boxes"]["b"]["verdict"], "OK")
         self.assertTrue(all(1.0 <= v <= 1.15 for v in st["boxes"]["b"]["f"]))
+        # Continue ticking after scan ends and confirm subtle continuous fluctuation while staying OK
+        seen_samples = [tuple(st["boxes"]["b"]["live"]["g"])]
+        for sec in range(8, 15):
+            eng.step_mock_b(now=base_t + sec)
+            st_tick = eng.state()
+            self.assertEqual(st_tick["boxes"]["b"]["verdict"], "OK")
+            self.assertTrue(all(1.0 <= v <= 1.15 for v in st_tick["boxes"]["b"]["f"]))
+            seen_samples.append(tuple(st_tick["boxes"]["b"]["live"]["g"]))
+        self.assertGreater(len(set(seen_samples)), 2)
         eng.command("toggle_mock_b")
 
     def test_box_a_stays_ok_when_box_b_humidity_differs(self):
@@ -511,6 +529,36 @@ class TestEngine(unittest.TestCase):
             self.assertEqual(st["boxes"]["a"]["verdict"], exp_a, ds)
             self.assertEqual(st["boxes"]["b"]["verdict"], exp_b, ds)
         eng.command("toggle_mock_b")
+
+    def test_active_condition_keeps_running_without_rescan_until_stop(self):
+        eng = dashboard.Engine(None, "LIVE", calib_cycles=10, mock_a=True)
+        eng.command("mock_b_dur:7")
+        eng.command("demo_set:s1")
+        with eng.lock:
+            t0 = 5000.0
+            eng._start_mock_b_scan_locked(now=t0)
+        for sec in range(0, 10):
+            eng.step_mock_b(now=t0 + sec)
+        st_run = eng.state()
+        self.assertEqual(st_run["boxes"]["a"]["verdict"], "OK")
+        self.assertEqual(st_run["boxes"]["b"]["verdict"], "OK")
+
+        # Re-selecting same active condition or triggering mock_b_scan must NOT rescan/reset
+        start_ts_before = eng.mock_b_scan_start
+        eng.command("demo_set:s1")
+        eng.command("mock_b_scan")
+        self.assertEqual(eng.mock_b_scan_start, start_ts_before)
+        st_still = eng.state()
+        self.assertEqual(st_still["boxes"]["a"]["verdict"], "OK")
+        self.assertEqual(st_still["boxes"]["b"]["verdict"], "OK")
+
+        # Stop command cleanly returns both boxes to WAITING / SETTLING standby
+        eng.command("stop_test")
+        st_stop = eng.state()
+        self.assertIsNone(eng.mock_b_scan_start)
+        self.assertFalse(st_stop["mockBScanning"])
+        self.assertEqual(st_stop["boxes"]["a"]["verdict"], "WAITING / SETTLING")
+        self.assertEqual(st_stop["boxes"]["b"]["verdict"], "WAITING / SETTLING")
 
 
 if __name__ == "__main__":

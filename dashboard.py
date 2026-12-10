@@ -57,7 +57,7 @@ def make_mock_box_a(t=27.2, h=45.1):
         "ok": 1,
         "t": round(float(t), 1),
         "h": round(float(h), 1),
-        "g": [int(b * random.uniform(0.995, 1.005)) for b in MOCK_A_BASE],
+        "g": [int(b * random.uniform(0.990, 1.010)) for b in MOCK_A_BASE],
     }
 
 
@@ -452,15 +452,24 @@ class Engine:
             for i in range(6):
                 val = base_f[i] + ease * (ng_peak[i] - base_f[i])
                 if u >= 1.0:
-                    val += 0.008 * math.sin((elapsed - scan_sec) * 1.8 + i + phase_shift)
-                out.append(max(1.0, val * random.uniform(0.995, 1.005)))
+                    val += (
+                        0.016 * math.sin((elapsed - scan_sec) * 1.6 + i + phase_shift)
+                        + 0.007 * math.cos(elapsed * 0.9 + i * 1.3)
+                    )
+                out.append(max(1.0, val * random.uniform(0.992, 1.008)))
             return out
-        # Healthy OK profile rises gently mid-scan and stays within stable spread (<6%) and limit (1.15)
+        # Healthy OK profile stays strictly within STABLE_SPREAD (<6%) and limit (1.15) with gentle live fluctuation
         pulse = math.sin(u * math.pi)
-        return [
-            max(1.0, 1.01 + 0.02 * pulse + (MOCK_B_OK_PEAK[i] - 1.01) * ease)
-            for i in range(6)
-        ]
+        out = []
+        for i in range(6):
+            amp = 0.009 if u >= 1.0 else 0.004
+            ripple = (
+                amp * math.sin(elapsed * 1.15 + i * 1.05 + phase_shift)
+                + 0.003 * math.cos(elapsed * 0.7 + i * 1.7)
+            )
+            val = (1.01 + 0.010 * pulse + (MOCK_B_OK_PEAK[i] - 1.01) * ease + ripple) * random.uniform(0.997, 1.003)
+            out.append(min(1.10, max(1.00, val)))
+        return out
 
     def _ensure_mock_b_worker_locked(self):
         if self._mock_b_worker_started:
@@ -518,14 +527,14 @@ class Engine:
             "n": self.mock_b_seq,
             "a": {
                 "ok": 1,
-                "t": round(float(t_ref), 1),
-                "h": round(float(h_ref), 1),
+                "t": round(float(t_ref) + 0.1 * math.sin(elapsed * 0.45), 1),
+                "h": round(float(h_ref) + 0.2 * math.cos(elapsed * 0.35), 1),
                 "g": g_a,
             },
             "b": {
                 "ok": 1,
-                "t": round(float(t_ref) + 0.1, 1),
-                "h": round(float(h_ref) + 0.2, 1),
+                "t": round(float(t_ref) + 0.1 + 0.1 * math.cos(elapsed * 0.42), 1),
+                "h": round(float(h_ref) + 0.2 + 0.2 * math.sin(elapsed * 0.38), 1),
                 "g": g_b,
             },
         }
@@ -538,15 +547,15 @@ class Engine:
         set_lbl = self.demo_set.upper()
         if elapsed < scan_sec:
             self.message = (
-                "Conference Demo %s (A:%s / B:%s): scanning (%ds / %ds)..."
+                "Conference Demo %s (A:%s / B:%s): starting live scan (%ds / %ds)..."
                 % (set_lbl, prof_a.upper(), prof_b.upper(), min(int(scan_sec), int(round(elapsed)) + 1), int(round(scan_sec)))
             )
         else:
             va = self.verdict_state["a"]["confirmed"] or prof_a.upper()
             vb = self.verdict_state["b"]["confirmed"] or prof_b.upper()
             self.message = (
-                "Conference Demo %s: %ds scan complete (Box A: %s | Box B: %s)."
-                % (set_lbl, int(round(scan_sec)), va, vb)
+                "Conference Demo %s running live (Box A: %s | Box B: %s) — click Stop to halt."
+                % (set_lbl, va, vb)
             )
         return True
 
@@ -839,10 +848,21 @@ class Engine:
                     self._step_mock_b_locked(now=self.mock_b_scan_start)
                 return
 
+            if name == "stop_test":
+                self.mock_b_scan_start = None
+                self.box_a_mocked = bool(self.mock_a)
+                self.history.clear()
+                self._reset_runtime_buffers()
+                self.last = None
+                self.message = "Stopped. %s selected — press Start to run." % self.demo_set.upper()
+                return
+
             if name.startswith("demo_set:"):
                 ds = name.split(":", 1)[1].strip().lower()
                 if ds not in DEMO_SETS:
                     ds = "s2"
+                if self.mock_b and self.mock_b_scan_start is not None and self.demo_set == ds:
+                    return
                 self.demo_set = ds
                 prof_a, prof_b = DEMO_SETS[ds]
                 self.mock_b_profile = prof_b
@@ -852,16 +872,17 @@ class Engine:
                 self.history.clear()
                 self._reset_runtime_buffers()
                 self.last = None
-                self.message = "Conference Set %s selected (A:%s / B:%s). Press Start to run scan." % (
+                self.message = "Conference Set %s selected (A:%s / B:%s). Press Start to run." % (
                     self.demo_set.upper(), prof_a.upper(), prof_b.upper()
                 )
                 return
 
             if name == "mock_b_scan":
                 self.mock_b = True
-                self._start_mock_b_scan_locked()
+                if self.mock_b_scan_start is None:
+                    self._start_mock_b_scan_locked()
                 self._ensure_mock_b_worker_locked()
-                self._step_mock_b_locked(now=self.mock_b_scan_start)
+                self._step_mock_b_locked()
                 return
 
             if name == "mock_b_profile":
@@ -1153,6 +1174,15 @@ def make_handler(engine, flag):
             elif path == "/":
                 with open(os.path.join(HERE, "dashboard.html"), "rb") as f:
                     self.send(f.read(), "text/html; charset=utf-8")
+            elif path in ("/assets/pelectro-banner.jpg", "/assets/pelectro-banner-blue.png", "/assets/pelectro-logo.png"):
+                fname = os.path.basename(path)
+                ctype = "image/jpeg" if fname.endswith(".jpg") else "image/png"
+                fpath = os.path.join(HERE, "assets", fname)
+                if os.path.isfile(fpath):
+                    with open(fpath, "rb") as f:
+                        self.send(f.read(), ctype)
+                else:
+                    self.send_error(404)
             else:
                 self.send_error(404)
 

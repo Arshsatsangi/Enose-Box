@@ -80,27 +80,27 @@
   --radar-fill-opacity:0.24;
 }
 
-/* 3. Art Nouveau */
+/* 3. Art Nouveau (Harmonized Pelectro Navy & Cream Gold Theme) */
 [data-theme="art-nouveau"]{
   --banner-fake-ink:#ffffff;
-  --bg:#f2ecdc;
-  --bg-pattern:radial-gradient(circle at 12% 15%,rgba(164,126,62,0.12),transparent 42%),radial-gradient(circle at 88% 82%,rgba(34,74,58,0.10),transparent 45%);
-  --panel:#faf5e8;
-  --panel-alt:#ede4ce;
+  --bg:#f4efe2;
+  --bg-pattern:radial-gradient(circle at 10% 10%,rgba(27,48,77,0.08),transparent 42%),radial-gradient(circle at 88% 84%,rgba(156,122,68,0.14),transparent 46%),radial-gradient(circle at 50% 45%,rgba(30,122,82,0.04),transparent 58%);
+  --panel:#fcf8ed;
+  --panel-alt:#efe5ce;
   --line:#9c7a44;
-  --ink:#1b3328;
-  --dim:#4a5d4e;
+  --ink:#16263b;
+  --dim:#485a70;
   --a:#1e7a52;
   --b:#c46a18;
   --bad:#b82e28;
-  --accent:#265944;
-  --accent-ink:#faf5e8;
+  --accent:#1b304d;
+  --accent-ink:#fcf8ed;
   --border-w:2px;
-  --radius:22px 6px 22px 6px;
-  --shadow:0 6px 20px rgba(48,38,20,0.14);
-  --inset-shadow:inset 0 0 0 1px rgba(156,122,68,0.35);
-  --radar-grid:#c7b28a;
-  --radar-ref:#1b3328;
+  --radius:20px 6px 20px 6px;
+  --shadow:0 7px 20px rgba(27,48,77,0.10),0 2px 6px rgba(156,122,68,0.12);
+  --inset-shadow:inset 0 0 0 1px rgba(156,122,68,0.28);
+  --radar-grid:#c8b48b;
+  --radar-ref:#16263b;
   --font-head:"Palatino Linotype","Book Antiqua",Georgia,serif;
   --font-body:Georgia,"Times New Roman",serif;
 }
@@ -514,41 +514,84 @@ body{
   background-image:var(--bg-pattern);
   color:var(--ink);
   font-family:var(--font-body);
-  padding:5px 12px 5px;
-  line-height:1.22;
+  padding:3px 10px 3px;
+  line-height:1.2;
 }
 
-/* Header */
+/* Top Brand Exhibition Header (Pelectro Blue Banner Top-Left + Title + Controls) */
 .topbar{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:8px;
+  gap:10px;
   flex-wrap:wrap;
-  padding-bottom:4px;
-  border-bottom:var(--border-w) solid var(--line);
+  padding:4px 12px;
+  margin-bottom:4px;
+  background:linear-gradient(125deg,#132338 0%,#1b304d 48%,#243e63 82%,#15263d 100%);
+  border:2px solid #c5a15b;
+  border-radius:18px 6px 18px 6px;
+  box-shadow:0 8px 22px rgba(27,48,77,0.22),inset 0 0 0 1px rgba(250,245,230,0.18);
+  color:#faf5e6;
 }
-.title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.brand-banner-card{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#0d3b9e 0%,#1555d4 52%,#0a2d7a 100%);
+  border:2px solid #c9a66b;
+  border-radius:11px;
+  padding:2px 10px;
+  flex-shrink:0;
+  box-shadow:0 3px 14px rgba(8,16,29,0.42),inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.brand-banner{
+  height:37px;
+  width:auto;
+  display:block;
+  object-fit:contain;
+}
+.title-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 h1{
   margin:0;
   font-family:var(--font-head);
-  font-size:clamp(16px,1.45vw,21px);
+  font-size:clamp(15px,1.35vw,20px);
   font-weight:800;
-  letter-spacing:-0.02em;
+  letter-spacing:-0.01em;
   line-height:1.05;
+  color:#fcf8ed;
+  text-shadow:0 1px 2px rgba(0,0,0,0.35);
 }
 .mode-tag{
-  font-size:11.5px;
+  font-size:10.5px;
   font-weight:700;
-  padding:2px 8px;
+  padding:1px 8px;
   border-radius:999px;
-  border:1.5px solid var(--line);
-  background:var(--panel-alt);
-  color:var(--dim);
+  border:1px solid #c5a15b;
+  background:rgba(250,245,230,0.12);
+  color:#f5ebd2;
 }
-.mode-tag.warn{border-color:var(--b);color:var(--b)}
+.mode-tag.warn{border-color:#ffb74d;color:#ffd082;background:rgba(196,106,24,0.24)}
 
-.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.topbar button.soft{
+  background:rgba(252,248,237,0.14);
+  border:1.5px solid #c5a15b;
+  color:#fcf8ed;
+}
+.topbar button.soft:hover:not(:disabled){
+  background:rgba(252,248,237,0.24);
+}
+.topbar .start-btn{
+  border:1.5px solid #e7d19b;
+  box-shadow:0 2px 10px rgba(0,0,0,0.28);
+}
 .theme-picker{
   display:inline-flex;
   align-items:center;
@@ -586,15 +629,16 @@ h1{
   padding:4px 10px;
   border-radius:var(--radius);
   font-weight:800;
-  font-size:12.5px;
+  font-size:11.5px;
   letter-spacing:0.04em;
-  border:2px solid var(--a);
-  color:var(--a);
-  background:var(--panel);
+  border:2px solid #59c98f;
+  color:#114b31;
+  background:#f4fbf7;
+  box-shadow:0 2px 8px rgba(0,0,0,0.22);
 }
 #banner.fake{
   background:var(--bad);
-  border-color:var(--bad);
+  border-color:#f5c2be;
   color:var(--banner-fake-ink);
 }
 
@@ -629,9 +673,15 @@ button:focus-visible,select:focus-visible{
 }
 
 /* Controls drawer */
+.controls-row button.active-set{
+  background:var(--accent);
+  color:var(--accent-ink);
+  border-color:#c5a15b;
+  box-shadow:0 0 0 2px rgba(27,48,77,0.18);
+}
 .controls-panel{
   margin-top:8px;
-  background:var(--panel);
+  background:linear-gradient(180deg,#fcf8ed,#f5ecd8);
   border:var(--border-w) solid var(--line);
   border-radius:var(--radius);
   padding:8px 10px;
@@ -671,11 +721,11 @@ button:focus-visible,select:focus-visible{
 
 /* Status bar */
 .status-strip{
-  margin-top:4px;
+  margin-top:3px;
   background:var(--panel);
   border:var(--border-w) solid var(--line);
   border-radius:var(--radius);
-  padding:4px 10px;
+  padding:3px 10px;
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -683,15 +733,15 @@ button:focus-visible,select:focus-visible{
   flex-wrap:wrap;
   box-shadow:var(--shadow);
 }
-#msg{font-size:12.5px;font-weight:600}
-.cal-ages{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+#msg{font-size:12px;font-weight:600}
+.cal-ages{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
 
 /* Main 2-screen 50% / 50% split: Left Half = Box A | Right Half = Box B (zero 3rd middle section) */
 .stage-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-top:5px;
+  gap:9px;
+  margin-top:4px;
   align-items:stretch;
 }
 @media(max-width:1040px){
@@ -700,13 +750,13 @@ button:focus-visible,select:focus-visible{
 .half-panel{
   display:flex;
   flex-direction:column;
-  gap:7px;
-  padding:7px;
+  gap:5px;
+  padding:6px;
   border-radius:var(--radius);
   border:2px solid var(--line);
   background:rgba(255,255,255,0.22);
   min-width:0;
-  min-height:clamp(330px,45.5vh,425px);
+  min-height:clamp(310px,43vh,400px);
 }
 .half-panel.half-a{
   border-color:var(--a);
@@ -768,7 +818,7 @@ button:focus-visible,select:focus-visible{
 }
 .trend-center-wrap{
   max-width:1060px;
-  margin:7px auto 0;
+  margin:5px auto 0;
 }
 
 .col-stack{display:flex;flex-direction:column;gap:5px}
@@ -942,13 +992,13 @@ body.flat-2d .radar-3d-tilt{
   background:linear-gradient(90deg,transparent,var(--b),transparent);
   background-size:200% 100%;
 }
-#radar-a,#radar-b{width:100%;max-width:405px;max-height:clamp(295px,41vh,360px);margin:0 auto}
+#radar-a,#radar-b{width:100%;max-width:405px;max-height:clamp(275px,38.5vh,340px);margin:0 auto}
 .small-radar-card{display:flex;flex-direction:column;justify-content:space-between}
 .small-radar-card .radar-3d-stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
 .small-radar-card .radar-3d-tilt{width:100%;display:flex;justify-content:center;align-items:center}
 .trend-card{display:flex;flex-direction:column}
 .trend-stage{flex:1;display:flex;align-items:stretch;perspective:900px}
-#trend-svg{width:100%;height:clamp(135px,18.5vh,175px)}
+#trend-svg{width:100%;height:clamp(120px,16.5vh,158px)}
 .radar-caption{
   margin-top:1px;
   font-size:10px;
@@ -1046,7 +1096,7 @@ th{color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:0.04
 tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
 
 /* Linear Quality Workflow bar right above Inspection Start Sequence */
-.workflow-card{margin-top:5px;padding:4px 10px}
+.workflow-card{margin-top:4px;padding:3px 9px}
 .workflow-linear-row{
   display:flex;
   align-items:center;
@@ -1155,6 +1205,10 @@ tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
 }
 .start-btn.running{
   background:var(--b);
+}
+.start-btn.stop-active{
+  background:var(--bad);
+  border-color:#f5c2be;
 }
 .seq-steps{
   display:grid;
@@ -1400,9 +1454,14 @@ footer{
 <body>
 
 <header class="topbar">
-  <div class="title-wrap">
-    <h1>AI E-NOSE: Smart Quality Decision</h1>
-    <span id="mode-pill" class="mode-tag">Cross-calibration mode</span>
+  <div class="header-left">
+    <div class="brand-banner-card">
+      <img src="/assets/pelectro-banner-blue.png" alt="Pelectro.org Logo" class="brand-banner">
+    </div>
+    <div class="title-wrap">
+      <h1>AI E-NOSE: Smart Quality Decision</h1>
+      <span id="mode-pill" class="mode-tag">Cross-calibration mode</span>
+    </div>
   </div>
   <div class="top-actions">
     <div class="theme-picker" style="display:none" aria-hidden="true">
@@ -1437,17 +1496,7 @@ footer{
     <button type="button" class="soft" data-cmd="demo_set:s2" id="btn-set-s2" title="Conference Set S2: Box A OK, Box B NG">S2 (A:OK B:NG)</button>
     <button type="button" class="soft" data-cmd="demo_set:s3" id="btn-set-s3" title="Conference Set S3: Box A NG, Box B OK">S3 (A:NG B:OK)</button>
     <button type="button" class="soft" data-cmd="demo_set:s4" id="btn-set-s4" title="Conference Set S4: Box A NG, Box B NG">S4 (Both NG)</button>
-    <button type="button" data-cmd="mock_b_scan" id="btn-mock-b-scan">Scan Demo (14s)</button>
     <button type="button" class="soft" data-cmd="mock_b_profile" id="btn-mock-b-profile" style="display:none">Mock Type: NG</button>
-    <label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:var(--border-w) solid var(--line);border-radius:var(--radius);background:var(--panel-alt);font-size:11.5px;font-weight:700;cursor:pointer;" for="mock-b-dur">
-      <span>Scan</span>
-      <select id="mock-b-dur" aria-label="Mock scan duration" style="border:none;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;outline:none;">
-        <option value="7">7s</option>
-        <option value="10">10s</option>
-        <option value="14" selected>14s</option>
-        <option value="20">20s</option>
-      </select>
-    </label>
     <button type="button" class="soft" data-cmd="simng" id="btn-simng" style="display:none">Sim: toggle NG</button>
   </div>
   <div id="cal-progress-wrap" class="cal-progress-wrap">
@@ -2384,6 +2433,14 @@ function applyStartupHold(raw) {
 
 function renderAll(rawState) {
   latestRawState = rawState;
+  if (!seqRunning && rawState && rawState.mockB) {
+    const runningOnServer = rawState.mockBElapsedSec !== null && rawState.mockBElapsedSec !== undefined;
+    if (runningOnServer !== testActive || runningOnServer !== inspectionStarted) {
+      inspectionStarted = runningOnServer;
+      testActive = runningOnServer;
+      setStartButtons(false, runningOnServer ? '&#9632; Stop' : null, runningOnServer);
+    }
+  }
   const s = applyStartupHold(rawState);
   latestState = s;
 
@@ -2391,11 +2448,15 @@ function renderAll(rawState) {
   const banner = $('banner');
   const stale = s.age === null || s.age > 15;
   if (s.mockB) {
-    const durSec = s.mockBScanSec || 14;
-    const elapSec = Math.min(durSec, Math.floor((s.mockBElapsedSec || 0) + 1));
-    banner.textContent = s.mockBScanning
-      ? ('SCANNING ' + elapSec + '/' + durSec + 's')
-      : 'LIVE DATA';
+    if (s.mockBElapsedSec === null || s.mockBElapsedSec === undefined) {
+      banner.textContent = 'MOCK STANDBY (' + (s.demoSet || 's2').toUpperCase() + ')';
+    } else {
+      const durSec = s.mockBScanSec || 14;
+      const elapSec = Math.min(durSec, Math.floor((s.mockBElapsedSec || 0) + 1));
+      banner.textContent = s.mockBScanning
+        ? ('SCANNING ' + elapSec + '/' + durSec + 's')
+        : 'LIVE RUNNING';
+    }
     banner.className = '';
   } else {
     if (s.source === 'LIVE') {
@@ -2438,20 +2499,8 @@ function renderAll(rawState) {
     if (sb) sb.className = (s.mockB && s.demoSet === ds) ? '' : 'soft';
   }
 
-  const durSec = s.mockBScanSec || 14;
-  const scanBtn = $('btn-mock-b-scan');
-  if (s.mockB && s.mockBScanning) {
-    const elapSec = Math.min(durSec, Math.floor((s.mockBElapsedSec || 0) + 1));
-    scanBtn.textContent = 'Scanning (' + elapSec + '/' + durSec + 's)';
-  } else {
-    scanBtn.textContent = 'Scan Demo (' + durSec + 's)';
-  }
   const profBtn = $('btn-mock-b-profile');
-  profBtn.textContent = 'Mock Type: ' + (s.mockBProfile === 'ok' ? 'OK' : 'NG');
-  const durSel = $('mock-b-dur');
-  if (durSel && document.activeElement !== durSel && String(durSec) !== durSel.value) {
-    durSel.value = String(durSec);
-  }
+  if (profBtn) profBtn.textContent = 'Mock Type: ' + (s.mockBProfile === 'ok' ? 'OK' : 'NG');
 
   const contQuick = $('btn-cont-quick');
   if (contQuick) {
@@ -2594,12 +2643,22 @@ async function sendCmd(cmd) {
   }
   if (cmd === 'reset_cal') {
     inspectionStarted = false;
+    testActive = false;
+    setStartButtons(false, null, false);
   } else if (cmd === 'toggle_mock_b' && latestRawState && latestRawState.mockB) {
     inspectionStarted = false;
+    testActive = false;
+    setStartButtons(false, null, false);
   } else if (cmd.startsWith('demo_set:')) {
+    const ds = cmd.split(':')[1];
+    if (testActive && latestRawState && latestRawState.mockB && latestRawState.demoSet === ds) {
+      return;
+    }
     inspectionStarted = false;
+    testActive = false;
     boxAWaitUntil = 0;
     boxBWaitUntil = 0;
+    setStartButtons(false, null, false);
     if (!seqRunning) {
       setSeqStep(1, '', 'Ready');
       setSeqStep(2, '', 'Wait');
@@ -2613,7 +2672,9 @@ async function sendCmd(cmd) {
     }
   } else if (cmd === 'create_baseline_a' || cmd === 'toggle_mock_b' || cmd === 'mock_b_scan' || cmd === 'mock_b_profile') {
     inspectionStarted = true;
-    startBoxSettleTimers(3500, 3500);
+    testActive = true;
+    setStartButtons(false, '&#9632; Stop', true);
+    if (!seqRunning) startBoxSettleTimers(3500, 3500);
   }
   try {
     await fetch('/' + cmd, { method: 'POST', headers: { 'X-Enose': '1' } });
@@ -2627,12 +2688,9 @@ document.querySelectorAll('button[data-cmd]').forEach((btn) => {
   btn.addEventListener('click', () => sendCmd(btn.dataset.cmd));
 });
 
-$('mock-b-dur').addEventListener('change', (e) => {
-  sendCmd('mock_b_dur:' + e.target.value);
-});
-
 /* ---- Interactive Start Sequence: Step 1 Continuity Probe -> Step 2 Calibration -> Step 3 Scan ---- */
 let seqRunning = false;
+let testActive = false;
 
 function waitMs(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -2647,14 +2705,32 @@ function setSeqStep(idx, mode, tagText) {
   tag.textContent = tagText;
 }
 
-function setStartButtons(running, label) {
+function setStartButtons(running, label, stopping) {
+  const defaults = { 'btn-start-seq': '&#9654; Start Test', 'btn-start-top': '&#9654; Start' };
   for (const id of ['btn-start-seq', 'btn-start-top']) {
     const btn = $(id);
     if (!btn) continue;
-    btn.disabled = running;
-    btn.classList.toggle('running', running);
-    btn.innerHTML = label;
+    btn.disabled = Boolean(running);
+    btn.classList.toggle('running', Boolean(running));
+    btn.classList.toggle('stop-active', Boolean(stopping));
+    btn.innerHTML = label || defaults[id];
   }
+}
+
+async function stopInspection() {
+  if (seqRunning) return;
+  testActive = false;
+  inspectionStarted = false;
+  boxAWaitUntil = 0;
+  boxBWaitUntil = 0;
+  setStartButtons(false, null, false);
+  setSeqStep(1, '', 'Ready');
+  setSeqStep(2, '', 'Wait');
+  setSeqStep(3, '', 'Wait');
+  const simBox = $('seq-sim-box');
+  if (simBox) simBox.classList.remove('visible');
+  $('seq-msg').textContent = 'Stopped. Press Start to begin: 1. Continuity -> 2. Part A Baseline -> 3. Box B Cal & Scan';
+  await sendCmd('stop_test');
 }
 
 function animateWireProgress(startPct, endPct, durationMs, fillClass) {
@@ -2768,20 +2844,30 @@ async function runStartSequence() {
 
   if (latestState && latestState.mockB) {
     await sendCmd('mock_b_scan');
-    $('seq-sim-title').textContent = 'Step 3 Active: Calibrated & scanning Box B (' + (latestState.mockBScanSec || 14) + 's animated VOC scan)...';
+    $('seq-sim-title').textContent = 'Step 3 Active: Running live VOC stream continuously until Stop is clicked...';
   } else {
     $('seq-sim-title').textContent = 'Step 3 Active: Box B calibrated to Part A baseline — live VOC scan running.';
   }
   await animateWireProgress(60, 100, 700, 'pass');
-  $('wire-lbl-b').textContent = 'Box B: Scanning Live';
+  $('wire-lbl-b').textContent = 'Box B: Running Live';
   setSeqStep(3, 'pass', 'Active ✓');
-  $('seq-msg').textContent = 'Ready: 1. Continuity ON -> 2. Part A Baseline Created -> 3. Box B Calibrated & Scanning.';
-  setStartButtons(false, '&#9654; Start Test');
+  $('seq-msg').textContent = 'Running live continuously (1. Continuity ON -> 2. Part A Baseline -> 3. Box B Live). Click Stop to halt.';
+  testActive = true;
+  setStartButtons(false, '&#9632; Stop', true);
   seqRunning = false;
 }
 
-$('btn-start-seq').addEventListener('click', runStartSequence);
-$('btn-start-top').addEventListener('click', runStartSequence);
+function handleStartOrStop() {
+  if (seqRunning) return;
+  if (testActive) {
+    stopInspection();
+  } else {
+    runStartSequence();
+  }
+}
+
+$('btn-start-seq').addEventListener('click', handleStartOrStop);
+$('btn-start-top').addEventListener('click', handleStartOrStop);
 
 pollState();
 setInterval(pollState, 1000);
