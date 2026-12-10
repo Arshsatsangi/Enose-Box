@@ -2597,9 +2597,21 @@ async function sendCmd(cmd) {
   } else if (cmd === 'toggle_mock_b' && latestRawState && latestRawState.mockB) {
     inspectionStarted = false;
   } else if (cmd.startsWith('demo_set:')) {
-    inspectionStarted = true;
-    startBoxSettleTimers(2400, 2400);
-  } else if (cmd === 'create_baseline_a' || cmd === 'toggle_mock_b' || cmd === 'mock_b_scan' || cmd === 'mock_b_profile' || cmd.startsWith('mock_b_dur:')) {
+    inspectionStarted = false;
+    boxAWaitUntil = 0;
+    boxBWaitUntil = 0;
+    if (!seqRunning) {
+      setSeqStep(1, '', 'Ready');
+      setSeqStep(2, '', 'Wait');
+      setSeqStep(3, '', 'Wait');
+      const simBox = $('seq-sim-box');
+      if (simBox) simBox.classList.remove('visible');
+    }
+  } else if (cmd.startsWith('mock_b_dur:')) {
+    if (inspectionStarted) {
+      startBoxSettleTimers(2400, 2400);
+    }
+  } else if (cmd === 'create_baseline_a' || cmd === 'toggle_mock_b' || cmd === 'mock_b_scan' || cmd === 'mock_b_profile') {
     inspectionStarted = true;
     startBoxSettleTimers(3500, 3500);
   }

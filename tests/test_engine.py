@@ -492,6 +492,15 @@ class TestEngine(unittest.TestCase):
         }
         for ds, (exp_a, exp_b) in expected.items():
             eng.command("demo_set:" + ds)
+            # Selecting a demo set must stay in WAITING / SETTLING standby until Start triggers the scan
+            self.assertFalse(eng.step_mock_b(now=4000.0))
+            st_arm = eng.state()
+            self.assertEqual(st_arm["demoSet"], ds)
+            self.assertTrue(st_arm["mockB"])
+            self.assertFalse(st_arm["mockBScanning"])
+            self.assertEqual(st_arm["boxes"]["a"]["verdict"], "WAITING / SETTLING")
+            self.assertEqual(st_arm["boxes"]["b"]["verdict"], "WAITING / SETTLING")
+
             with eng.lock:
                 t0 = 4000.0
                 eng._start_mock_b_scan_locked(now=t0)

@@ -490,11 +490,9 @@ class Engine:
             return self._step_mock_b_locked(now=now)
 
     def _step_mock_b_locked(self, now=None):
-        if not self.mock_b:
+        if not self.mock_b or self.mock_b_scan_start is None:
             return False
         now = time.time() if now is None else float(now)
-        if self.mock_b_scan_start is None:
-            self.mock_b_scan_start = now
         elapsed = max(0.0, now - self.mock_b_scan_start)
         ref_eff, _, k_eff = self._effective_cal_locked()
         t_ref = self.ref_meta.get("t") if self.ref_meta and self.ref_meta.get("t") is not None else 27.0
@@ -849,9 +847,14 @@ class Engine:
                 prof_a, prof_b = DEMO_SETS[ds]
                 self.mock_b_profile = prof_b
                 self.mock_b = True
-                self._start_mock_b_scan_locked()
-                self._ensure_mock_b_worker_locked()
-                self._step_mock_b_locked(now=self.mock_b_scan_start)
+                self.mock_b_scan_start = None
+                self.box_a_mocked = bool(self.mock_a)
+                self.history.clear()
+                self._reset_runtime_buffers()
+                self.last = None
+                self.message = "Conference Set %s selected (A:%s / B:%s). Press Start to run scan." % (
+                    self.demo_set.upper(), prof_a.upper(), prof_b.upper()
+                )
                 return
 
             if name == "mock_b_scan":
@@ -878,11 +881,11 @@ class Engine:
                 except ValueError:
                     sec = MOCK_B_SCAN_DEFAULT_SEC
                 self.mock_b_scan_sec = max(MOCK_B_SCAN_MIN_SEC, min(MOCK_B_SCAN_MAX_SEC, sec))
-                if self.mock_b:
+                if self.mock_b and self.mock_b_scan_start is not None:
                     self._start_mock_b_scan_locked()
                     self._step_mock_b_locked(now=self.mock_b_scan_start)
                 else:
-                    self.message = "Box B mock scan duration set to %ds." % int(round(self.mock_b_scan_sec))
+                    self.message = "Scan duration set to %ds. Press Start to run scan." % int(round(self.mock_b_scan_sec))
                 return
 
             if self.capture:
