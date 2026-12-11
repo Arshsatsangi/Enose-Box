@@ -283,11 +283,20 @@ class TestEngine(unittest.TestCase):
                 ("/assets/pelectro-banner.jpg", "image/jpeg"),
                 ("/assets/pelectro-banner-blue.png", "image/png"),
                 ("/assets/pelectro-logo.png", "image/png"),
+                ("/assets/pelectro-intro.mp4", "video/mp4"),
             ):
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}{asset_path}", timeout=3) as aresp:
                     self.assertEqual(aresp.status, 200)
                     self.assertEqual(aresp.headers.get("Content-Type"), exp_ct)
                     self.assertGreater(len(aresp.read()), 1000)
+            rng_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/assets/pelectro-intro.mp4",
+                headers={"Range": "bytes=0-1023"},
+            )
+            with urllib.request.urlopen(rng_req, timeout=3) as rresp:
+                self.assertEqual(rresp.status, 206)
+                self.assertEqual(rresp.headers.get("Content-Type"), "video/mp4")
+                self.assertEqual(len(rresp.read()), 1024)
             st = eng.state()
             self.assertTrue(st["mockA"])
             self.assertFalse(st["boxes"]["b"]["wireConnected"])

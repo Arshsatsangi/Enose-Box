@@ -1165,6 +1165,42 @@ def make_handler(engine, flag):
             self.end_headers()
             self.wfile.write(body)
 
+        def send_file(self, fpath, ctype):
+            size = os.path.getsize(fpath)
+            rng = self.headers.get("Range")
+            if rng and rng.startswith("bytes="):
+                try:
+                    spec = rng[6:].split(",", 1)[0].strip()
+                    s_part, e_part = spec.split("-", 1)
+                    start = int(s_part) if s_part else 0
+                    end = int(e_part) if e_part else size - 1
+                    start = max(0, min(start, size - 1))
+                    end = max(start, min(end, size - 1))
+                    length = end - start + 1
+                    with open(fpath, "rb") as f:
+                        f.seek(start)
+                        data = f.read(length)
+                    self.send_response(206)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
+                except (ValueError, OSError):
+                    pass
+            with open(fpath, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+
         def do_GET(self):
             path = self.path.split("?", 1)[0]
             if path == "/state":
@@ -1174,13 +1210,23 @@ def make_handler(engine, flag):
             elif path == "/":
                 with open(os.path.join(HERE, "dashboard.html"), "rb") as f:
                     self.send(f.read(), "text/html; charset=utf-8")
-            elif path in ("/assets/pelectro-banner.jpg", "/assets/pelectro-banner-blue.png", "/assets/pelectro-logo.png"):
+            elif path in (
+                "/assets/pelectro-banner.jpg",
+                "/assets/pelectro-banner-blue.png",
+                "/assets/pelectro-logo.png",
+                "/assets/pelectro-intro.mp4",
+            ):
                 fname = os.path.basename(path)
-                ctype = "image/jpeg" if fname.endswith(".jpg") else "image/png"
+                ctype = (
+                    "video/mp4" if fname.endswith(".mp4")
+                    else ("image/jpeg" if fname.endswith(".jpg") else "image/png")
+                )
                 fpath = os.path.join(HERE, "assets", fname)
                 if os.path.isfile(fpath):
-                    with open(fpath, "rb") as f:
-                        self.send(f.read(), ctype)
+                    try:
+                        self.send_file(fpath, ctype)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
                 else:
                     self.send_error(404)
             else:
