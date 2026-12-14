@@ -540,23 +540,6 @@ body{
   min-width:0;
   flex-wrap:wrap;
 }
-.brand-banner-card{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  background:linear-gradient(135deg,#0d3b9e 0%,#1555d4 52%,#0a2d7a 100%);
-  border:2px solid #c9a66b;
-  border-radius:11px;
-  padding:2px 10px;
-  flex-shrink:0;
-  box-shadow:0 3px 14px rgba(8,16,29,0.42),inset 0 1px 0 rgba(255,255,255,0.22);
-}
-.brand-banner{
-  height:37px;
-  width:auto;
-  display:block;
-  object-fit:contain;
-}
 .title-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 h1{
   margin:0;
@@ -1449,81 +1432,12 @@ footer{
   font-size:9.5px;
   line-height:1.25;
 }
-
-/* Fullscreen Pelectro startup / reload video splash */
-.intro-splash{
-  position:fixed;
-  inset:0;
-  z-index:9999;
-  background:#000000;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:14px;
-  opacity:1;
-  visibility:visible;
-  transition:opacity 550ms ease,visibility 550ms ease;
-}
-.intro-splash.done{
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-}
-.intro-video{
-  width:min(780px,90vw);
-  max-height:76vh;
-  display:block;
-  object-fit:contain;
-  border-radius:12px;
-}
-.intro-controls{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.intro-brand-sub{
-  font-family:var(--font-head);
-  font-size:13px;
-  font-weight:700;
-  letter-spacing:0.12em;
-  text-transform:uppercase;
-  color:#d9be83;
-  opacity:0.88;
-}
-.intro-btn{
-  background:rgba(255,255,255,0.10);
-  color:#f7eed7;
-  border:1px solid rgba(201,166,107,0.55);
-  border-radius:999px;
-  padding:5px 14px;
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-}
-.intro-btn:hover{
-  background:rgba(255,255,255,0.20);
-}
 </style>
 </head>
 <body>
 
-<div id="intro-splash" class="intro-splash" role="dialog" aria-label="Pelectro startup animation">
-  <video id="intro-video" class="intro-video" autoplay muted playsinline preload="auto">
-    <source src="/assets/pelectro-intro.mp4" type="video/mp4">
-  </video>
-  <div class="intro-brand-sub">AI E-NOSE &bull; Smart Quality Decision</div>
-  <div class="intro-controls">
-    <button type="button" id="intro-sound" class="intro-btn">Sound: OFF</button>
-    <button type="button" id="intro-skip" class="intro-btn">Skip Intro &rarr;</button>
-  </div>
-</div>
-
 <header class="topbar">
   <div class="header-left">
-    <div class="brand-banner-card">
-      <img src="/assets/pelectro-banner-blue.png" alt="Pelectro.org Logo" class="brand-banner">
-    </div>
     <div class="title-wrap">
       <h1>AI E-NOSE: Smart Quality Decision</h1>
       <span id="mode-pill" class="mode-tag">Cross-calibration mode</span>
@@ -1555,14 +1469,8 @@ footer{
     <button type="button" class="soft" data-cmd="cont_check" id="btn-cont-check">Run continuity check</button>
     <button type="button" class="soft" data-cmd="cont_a" id="btn-cont-a">Box A Switch: ON</button>
     <button type="button" class="soft" data-cmd="cont_b" id="btn-cont-b">Box B Switch: ON</button>
+    <button type="button" class="soft" data-cmd="pulse_p16" id="btn-pulse-p16">Box A Pulse (P16)</button>
     <button type="button" class="soft" data-cmd="toggle_mock_a" id="btn-mock-a" style="display:none" aria-hidden="true">Box A: Baseline Reference</button>
-    <span class="controls-sep" aria-hidden="true"></span>
-    <button type="button" class="soft" data-cmd="toggle_mock_b" id="btn-mock-b">Box B: Mock Data (OFF)</button>
-    <button type="button" class="soft" data-cmd="demo_set:s1" id="btn-set-s1" title="Conference Set S1: Box A OK, Box B OK">S1 (A:OK B:OK)</button>
-    <button type="button" class="soft" data-cmd="demo_set:s2" id="btn-set-s2" title="Conference Set S2: Box A OK, Box B NG">S2 (A:OK B:NG)</button>
-    <button type="button" class="soft" data-cmd="demo_set:s3" id="btn-set-s3" title="Conference Set S3: Box A NG, Box B OK">S3 (A:NG B:OK)</button>
-    <button type="button" class="soft" data-cmd="demo_set:s4" id="btn-set-s4" title="Conference Set S4: Box A NG, Box B NG">S4 (Both NG)</button>
-    <button type="button" class="soft" data-cmd="mock_b_profile" id="btn-mock-b-profile" style="display:none">Mock Type: NG</button>
     <button type="button" class="soft" data-cmd="simng" id="btn-simng" style="display:none">Sim: toggle NG</button>
   </div>
   <div id="cal-progress-wrap" class="cal-progress-wrap">
@@ -2436,6 +2344,9 @@ function renderTrend(s) {
 /* ---- Main render (stays WAITING / SETTLING until Start is pressed) ---- */
 let latestRawState = null;
 let inspectionStarted = false;
+let boxASimActive = false;
+let step3WaitingForB = false;
+let autoCalibratingB = false;
 let boxAWaitUntil = 0;
 let boxBWaitUntil = 0;
 let boxWaitTimer = null;
@@ -2475,12 +2386,46 @@ function holdBoxSnapshot(box, noteText) {
 function applyStartupHold(raw) {
   if (!raw || !raw.boxes) return raw;
   const now = performance.now();
-  if (!inspectionStarted) {
+  const sensorBOn = Boolean(
+    raw.mockB || (raw.boxes.b && raw.boxes.b.live && raw.boxes.b.live.ok && raw.age !== null && raw.age <= 8)
+  );
+  if ((!inspectionStarted && !boxASimActive) || (seqRunning && !boxASimActive)) {
+    const msg = seqRunning
+      ? 'Running Start Sequence \u2014 syncing Box A & Box B...'
+      : 'Standby \u2014 press \u25B6 Start to begin test.';
     return {
       ...raw,
       boxes: {
-        a: holdBoxSnapshot(raw.boxes.a, 'Standby — press \u25B6 Start to begin test.'),
-        b: holdBoxSnapshot(raw.boxes.b, 'Standby — press \u25B6 Start to begin test.')
+        a: holdBoxSnapshot(raw.boxes.a, msg),
+        b: holdBoxSnapshot(raw.boxes.b, msg)
+      },
+      trend: { a: [], b: [] }
+    };
+  }
+  // Box A simulation is active (Step 2 Locked / 30s P16 Pulse sent), while Box B sensor is still OFF or calibrating
+  if (boxASimActive && (!inspectionStarted || (raw.source === 'LIVE' && !raw.mockB && !sensorBOn))) {
+    const waitA = now < boxAWaitUntil && raw.boxes.a.continuity !== 'FAIL';
+    const bMsg = seqRunning
+      ? 'Step 3: Checking Box B BME688 sensor...'
+      : 'Box B sensor OFF \u2014 power ESP32 & check P21/P22.';
+    return {
+      ...raw,
+      boxes: {
+        a: waitA ? { ...raw.boxes.a, stable: false, verdict: 'WAITING / SETTLING', note: 'Settling Part A healthy baseline...' } : raw.boxes.a,
+        b: { ...holdBoxSnapshot(raw.boxes.b, bMsg), continuity: 'PASS' }
+      },
+      trend: {
+        a: (raw.trend && raw.trend.a) ? raw.trend.a : [],
+        b: []
+      }
+    };
+  }
+  if (raw.source === 'LIVE' && !raw.mockB && !sensorBOn) {
+    return {
+      ...raw,
+      boxes: {
+        a: holdBoxSnapshot(raw.boxes.a, 'Waiting for Box B BME688 sensor ON...'),
+        b: holdBoxSnapshot(raw.boxes.b, 'Box B sensor OFF \u2014 power ESP32 & check P21/P22.')
       },
       trend: { a: [], b: [] }
     };
@@ -2499,12 +2444,56 @@ function applyStartupHold(raw) {
 
 function renderAll(rawState) {
   latestRawState = rawState;
+  const liveRawB = rawState && rawState.boxes && rawState.boxes.b;
+  const sensorBOnNow = Boolean(
+    (rawState && rawState.mockB) ||
+    (liveRawB && liveRawB.live && liveRawB.live.ok && rawState.age !== null && rawState.age <= 8)
+  );
   if (!seqRunning && rawState && rawState.mockB) {
     const runningOnServer = rawState.mockBElapsedSec !== null && rawState.mockBElapsedSec !== undefined;
     if (runningOnServer !== testActive || runningOnServer !== inspectionStarted) {
       inspectionStarted = runningOnServer;
+      boxASimActive = runningOnServer;
       testActive = runningOnServer;
       setStartButtons(false, runningOnServer ? '&#9632; Stop' : null, runningOnServer);
+    }
+  } else if (!seqRunning && rawState && !rawState.mockB) {
+    if (rawState.boxASimActive && !boxASimActive) {
+      boxASimActive = true;
+      testActive = true;
+      step3WaitingForB = !sensorBOnNow;
+      inspectionStarted = sensorBOnNow;
+      const simBox = $('seq-sim-box');
+      if (simBox) simBox.classList.add('visible');
+      setSeqStep(1, 'pass', 'ON \u2713');
+      setSeqStep(2, 'pass', 'Locked \u2713');
+      setSeqStep(3, sensorBOnNow ? 'pass' : 'fail', sensorBOnNow ? 'Active \u2713' : 'Sensor OFF');
+      $('wire-fill').className = 'wire-fill pass';
+      $('wire-fill').style.width = sensorBOnNow ? '100%' : '65%';
+      $('wire-bead').style.left = sensorBOnNow ? '98.5%' : '65%';
+      $('wire-lbl-a').textContent = 'Box A: Simulating Live (OK)';
+      $('wire-lbl-b').textContent = sensorBOnNow ? 'Box B: Running Live' : 'Box B: Sensor OFF';
+      $('seq-sim-title').textContent = sensorBOnNow
+        ? 'Step 3 Active: Box A baseline & Box B BME688 sensor running live.'
+        : 'Box A Live Mock Simulation Active \u2014 Power Box B ESP32 (BME688) to join live scan.';
+      $('seq-msg').textContent = sensorBOnNow
+        ? 'Running live continuously (Box A + Box B). Click Stop to halt.'
+        : 'Box A simulating live mock VOC data. Waiting for Box B BME688 sensor (click Stop to halt).';
+      setStartButtons(false, '&#9632; Stop', true);
+    } else if (boxASimActive && step3WaitingForB && sensorBOnNow && !autoCalibratingB) {
+      autoCalibratingB = true;
+      postCmd('calibrate_b_to_baseline').catch(() => {}).finally(() => {
+        autoCalibratingB = false;
+        step3WaitingForB = false;
+        inspectionStarted = true;
+        setSeqStep(3, 'pass', 'Active \u2713');
+        $('wire-fill').className = 'wire-fill pass';
+        $('wire-fill').style.width = '100%';
+        $('wire-bead').style.left = '98.5%';
+        $('wire-lbl-b').textContent = 'Box B: Running Live';
+        $('seq-sim-title').textContent = 'Step 3 Active: Box B calibrated & streaming real BME688 readings alongside Box A.';
+        $('seq-msg').textContent = 'Running live continuously (1. Continuity ON -> 2. Part A Baseline -> 3. Box B Live). Click Stop to halt.';
+      });
     }
   }
   const s = applyStartupHold(rawState);
@@ -2512,7 +2501,7 @@ function renderAll(rawState) {
 
   // Banner
   const banner = $('banner');
-  const stale = s.age === null || s.age > 15;
+  const stale = (s.age === null || s.age > 15) && !s.boxASimActive;
   if (s.mockB) {
     if (s.mockBElapsedSec === null || s.mockBElapsedSec === undefined) {
       banner.textContent = 'MOCK STANDBY (' + (s.demoSet || 's2').toUpperCase() + ')';
@@ -2558,8 +2547,10 @@ function renderAll(rawState) {
   $('btn-mock-a').textContent = s.mockA ? 'Box A: Baseline Reference (ON)' : 'Box A: Sensor / Stream';
 
   const mockBBtn = $('btn-mock-b');
-  mockBBtn.textContent = s.mockB ? 'Demo Mock: ON (' + (s.demoSet || 's2').toUpperCase() + ')' : 'Demo Mock: OFF (Stall)';
-  mockBBtn.className = s.mockB ? '' : 'soft';
+  if (mockBBtn) {
+    mockBBtn.textContent = s.mockB ? 'Demo Mock: ON (' + (s.demoSet || 's2').toUpperCase() + ')' : 'Demo Mock: OFF (Stall)';
+    mockBBtn.className = s.mockB ? '' : 'soft';
+  }
   for (const ds of ['s1', 's2', 's3', 's4']) {
     const sb = $('btn-set-' + ds);
     if (sb) sb.className = (s.mockB && s.demoSet === ds) ? '' : 'soft';
@@ -3035,8 +3026,11 @@ function setStartButtons(running, label, stopping) {
 
 async function stopInspection() {
   if (seqRunning) return;
+  stopPulse10sTimer();
   testActive = false;
   inspectionStarted = false;
+  boxASimActive = false;
+  step3WaitingForB = false;
   boxAWaitUntil = 0;
   boxBWaitUntil = 0;
   setStartButtons(false, null, false);
@@ -3074,11 +3068,45 @@ function animateWireProgress(startPct, endPct, durationMs, fillClass) {
   });
 }
 
+let pulse10sTimer = null;
+const PULSE_DELAY_SEC = 30;
+function startPulse10sTimer() {
+  if (pulse10sTimer) clearInterval(pulse10sTimer);
+  const btn = $('btn-pulse-p16');
+  const deadline = Date.now() + PULSE_DELAY_SEC * 1000;
+  if (btn) btn.textContent = `Box A Pulse (P16): ${PULSE_DELAY_SEC}s`;
+  pulse10sTimer = setInterval(async () => {
+    const rem = Math.ceil((deadline - Date.now()) / 1000);
+    if (rem > 0) {
+      if (btn) btn.textContent = `Box A Pulse (P16): ${rem}s`;
+    } else {
+      clearInterval(pulse10sTimer);
+      pulse10sTimer = null;
+      if (btn) btn.textContent = 'Box A Pulse (P16): SENT ✓';
+      try { await postCmd('pulse_p16'); } catch (_) {}
+      setTimeout(() => { if (btn) btn.textContent = 'Box A Pulse (P16)'; }, 3500);
+    }
+  }, 500);
+}
+function stopPulse10sTimer() {
+  if (pulse10sTimer) {
+    clearInterval(pulse10sTimer);
+    pulse10sTimer = null;
+  }
+  const btn = $('btn-pulse-p16');
+  if (btn) btn.textContent = 'Box A Pulse (P16)';
+}
 async function runStartSequence() {
   if (seqRunning) return;
+  startPulse10sTimer();
   seqRunning = true;
-  inspectionStarted = true;
-  startBoxSettleTimers(5400, 6600);
+  inspectionStarted = false;
+  boxASimActive = false;
+  step3WaitingForB = false;
+  testActive = false;
+  boxAWaitUntil = 0;
+  boxBWaitUntil = 0;
+  if (latestRawState) renderAll(latestRawState);
   setStartButtons(true, '&#9203; Running...');
   const simBox = $('seq-sim-box');
   simBox.classList.add('visible');
@@ -3113,10 +3141,14 @@ async function runStartSequence() {
   if (contA !== 'PASS' || contB !== 'PASS') {
     setSeqStep(1, 'fail', 'FAIL');
     $('wire-fill').className = 'wire-fill fail';
-    $('seq-sim-title').textContent = 'Continuity Break Detected! Check Box wire / GPIO 4 switch.';
-    $('seq-msg').textContent = 'Step 1 FAIL: Continuity OFF — calibration paused until wire is connected.';
+    $('seq-sim-title').textContent = 'Continuity Break Detected! Connect P4 <-> GND wire & Retry Start.';
+    $('seq-msg').textContent = 'Step 1 FAIL: Continuity OFF — calibration paused until P4 <-> GND wire is connected.';
+    stopPulse10sTimer();
+    inspectionStarted = false;
+    testActive = false;
     setStartButtons(false, '&#9654; Retry Start');
     seqRunning = false;
+    if (latestRawState) renderAll(latestRawState);
     return;
   }
 
@@ -3140,10 +3172,13 @@ async function runStartSequence() {
   } catch (_) {}
 
   await animateWireProgress(55, 100, 1200, 'pass');
-  setSeqStep(2, 'pass', 'Locked ✓');
-  $('wire-lbl-a').textContent = 'Box A: Baseline Saved (1.00)';
-  $('seq-sim-title').textContent = 'Step 2 Complete: Part A baseline created & locked. Launching Step 3...';
-  $('seq-msg').textContent = 'Part A baseline locked. Step 3: Calibrating & scanning Box B against Part A baseline...';
+  setSeqStep(2, 'pass', 'Locked \u2713');
+  boxASimActive = true;
+  testActive = true;
+  $('wire-lbl-a').textContent = 'Box A: Simulating Live (1.00)';
+  $('seq-sim-title').textContent = 'Step 2 Complete: Part A baseline locked & Box A mock simulation active. Launching Step 3...';
+  $('seq-msg').textContent = 'Part A baseline locked (Box A live). Step 3: Calibrating & scanning Box B against Part A baseline...';
+  if (latestRawState) renderAll(latestRawState);
   await waitMs(550);
 
   // ---- STEP 3: Box B Calibration against Part A Baseline & Live Scan ----
@@ -3158,19 +3193,47 @@ async function runStartSequence() {
     await pollState();
   } catch (_) {}
 
-  if (latestState && latestState.mockB) {
+  const liveRawB = latestRawState && latestRawState.boxes && latestRawState.boxes.b;
+  const sensorBOn = Boolean(
+    (latestRawState && latestRawState.mockB) ||
+    (liveRawB && liveRawB.live && liveRawB.live.ok && latestRawState.age !== null && latestRawState.age <= 8)
+  );
+  if (!sensorBOn) {
+    setSeqStep(3, 'fail', 'Sensor OFF');
+    $('wire-fill').className = 'wire-fill pass';
+    $('wire-lbl-a').textContent = 'Box A: Simulating Live (OK)';
+    $('wire-lbl-b').textContent = 'Box B: Sensor OFF';
+    $('seq-sim-title').textContent = 'Box A Live Mock Simulation Active \u2014 Power Box B ESP32 (3V3, GND, P21, P22) to join scan.';
+    $('seq-msg').textContent = 'Box A simulating live mock VOC data. Waiting for Box B BME688 sensor (click Stop to halt).';
+    boxASimActive = true;
+    step3WaitingForB = true;
+    inspectionStarted = false;
+    testActive = true;
+    setStartButtons(false, '&#9632; Stop', true);
+    seqRunning = false;
+    if (latestRawState) renderAll(latestRawState);
+    return;
+  }
+
+  if (latestRawState && latestRawState.mockB) {
     await sendCmd('mock_b_scan');
     $('seq-sim-title').textContent = 'Step 3 Active: Running live VOC stream continuously until Stop is clicked...';
   } else {
-    $('seq-sim-title').textContent = 'Step 3 Active: Box B calibrated to Part A baseline — live VOC scan running.';
+    $('seq-sim-title').textContent = 'Step 3 Active: Box B calibrated & streaming real BME688 readings alongside Box A.';
   }
   await animateWireProgress(60, 100, 700, 'pass');
   $('wire-lbl-b').textContent = 'Box B: Running Live';
   setSeqStep(3, 'pass', 'Active ✓');
   $('seq-msg').textContent = 'Running live continuously (1. Continuity ON -> 2. Part A Baseline -> 3. Box B Live). Click Stop to halt.';
+  inspectionStarted = true;
+  boxASimActive = true;
+  step3WaitingForB = false;
   testActive = true;
+  boxAWaitUntil = 0;
+  boxBWaitUntil = 0;
   setStartButtons(false, '&#9632; Stop', true);
   seqRunning = false;
+  if (latestRawState) renderAll(latestRawState);
 }
 
 function handleStartOrStop() {
@@ -3184,52 +3247,6 @@ function handleStartOrStop() {
 
 $('btn-start-seq').addEventListener('click', handleStartOrStop);
 $('btn-start-top').addEventListener('click', handleStartOrStop);
-
-/* ---- Startup & Reload Intro Splash Animation ---- */
-(function initIntroSplash() {
-  const splash = $('intro-splash');
-  const vid = $('intro-video');
-  const skipBtn = $('intro-skip');
-  const soundBtn = $('intro-sound');
-  if (!splash || !vid) return;
-
-  let dismissed = false;
-  const dismiss = () => {
-    if (dismissed) return;
-    dismissed = true;
-    try { vid.pause(); } catch (_) {}
-    splash.classList.add('done');
-    setTimeout(() => {
-      splash.style.display = 'none';
-    }, 580);
-  };
-
-  vid.addEventListener('ended', dismiss);
-  vid.addEventListener('error', dismiss);
-  if (skipBtn) skipBtn.addEventListener('click', dismiss);
-  if (soundBtn) {
-    soundBtn.addEventListener('click', () => {
-      vid.muted = !vid.muted;
-      soundBtn.textContent = vid.muted ? 'Sound: OFF' : 'Sound: ON';
-    });
-  }
-  document.addEventListener('keydown', (e) => {
-    if (!dismissed && (e.key === 'Escape' || e.key === 'Enter')) dismiss();
-  });
-
-  // Always start from t=0 on load or reload; fallback auto-dismiss if stalled or max duration reached
-  try {
-    vid.currentTime = 0;
-    const p = vid.play();
-    if (p && typeof p.catch === 'function') p.catch(() => dismiss());
-  } catch (_) {
-    dismiss();
-  }
-  setTimeout(() => {
-    if (!dismissed && vid.paused && vid.currentTime === 0) dismiss();
-  }, 4000);
-  setTimeout(dismiss, 12500);
-})();
 
 pollState();
 setInterval(pollState, 1000);

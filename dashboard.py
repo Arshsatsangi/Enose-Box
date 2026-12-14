@@ -216,6 +216,11 @@ class Engine:
         self.mock_a = mock_a
         self.auto_mock_a = auto_mock_a
         self.box_a_mocked = bool(mock_a)
+        self.box_a_sim_active = False
+        self.box_a_cont_latched = False
+        self._box_a_sim_last_tick = 0.0
+        self._box_a_sim_seq = 0
+        self._raw_hw_cont = {"a": None, "b": None}
         self.mock_b = False
         self.demo_set = "s2"
         self.mock_b_profile = "ng"
@@ -224,6 +229,8 @@ class Engine:
         self.mock_b_seq = 0
         self._mock_b_worker_started = False
         self.log_file = None
+        self._serial_writer = None
+        self._serial_lock = threading.Lock()
 
         self.history = deque(maxlen=STABLE_WINDOW)
         self.cal_buffer = deque(maxlen=calib_cycles)
@@ -244,7 +251,7 @@ class Engine:
         self.trend = {s: deque(maxlen=TREND_MAX) for s in SIDES}
         self.verdict_state = {s: self._blank_verdict_state() for s in SIDES}
         self.continuity = {s: "PASS" for s in SIDES}
-        self.continuity_source = {s: "manual" for s in SIDES}
+        self.continuity_source = {s: "default" for s in SIDES}
         self.continuity_ts = None
 
         self.message = "Calibrate sensors (empty) and set healthy reference (Box A), or load saved calibration."
@@ -350,7 +357,26 @@ class Engine:
                 "a": dict(rec["a"]),
                 "b": dict(rec["b"]),
             }
+            # Read hardware continuity bit before optional Box A auto-mock replaces rec["a"]
+            b_has_sensor = record_valid(rec, "b")
+            for s in SIDES:
+                box_rec = rec.get(s) if isinstance(rec, dict) else None
+                if isinstance(box_rec, dict) and ("c" in box_rec or "cont" in box_rec):
+                    raw_c = box_rec.get("c", box_rec.get("cont"))
+                    hw_c = "PASS" if raw_c in (1, True, "PASS", "pass", "ON", "on") else "FAIL"
+                    self._raw_hw_cont[s] = hw_c
+                    if s == "a" and self.box_a_cont_latched:
+                        self.continuity["a"] = "PASS"
+                    elif s == "b" and self.box_a_cont_latched and not b_has_sensor:
+                        # Ignore Box A sensorless ESP32 mirrored c=0 after P16 continuity shutoff pulse
+                        pass
+                    else:
+                        self.continuity[s] = hw_c
+                        self.continuity_source[s] = "hardware"
+                    self.continuity_ts = now
+
             if self.mock_a or (self.auto_mock_a and not record_valid(rec, "a") and record_valid(rec, "b")):
+                orig_a_c = rec["a"].get("c") if isinstance(rec.get("a"), dict) else None
                 if self.ref_meta and self.ref_meta.get("t") is not None and self.ref_meta.get("rh") is not None:
                     t_ref = self.ref_meta["t"]
                     h_ref = self.ref_meta["rh"]
@@ -358,6 +384,8 @@ class Engine:
                     t_ref = rec["b"]["t"] if record_valid(rec, "b") else 27.2
                     h_ref = rec["b"]["h"] if record_valid(rec, "b") else 45.0
                 rec["a"] = make_mock_box_a(t=t_ref, h=h_ref)
+                if orig_a_c is not None:
+                    rec["a"]["c"] = orig_a_c
                 self.box_a_mocked = True
             else:
                 self.box_a_mocked = False
@@ -367,15 +395,6 @@ class Engine:
             self.history.append(rec)
             if record_valid(rec, "a") and record_valid(rec, "b"):
                 self.cal_buffer.append(rec)
-
-            # Optional hardware continuity bit if firmware supplies rec[s]["c"] or ["cont"]
-            for s in SIDES:
-                box_rec = rec.get(s) if isinstance(rec, dict) else None
-                if isinstance(box_rec, dict) and ("c" in box_rec or "cont" in box_rec):
-                    raw_c = box_rec.get("c", box_rec.get("cont"))
-                    self.continuity[s] = "PASS" if raw_c in (1, True, "PASS", "pass", "ON", "on") else "FAIL"
-                    self.continuity_source[s] = "hardware"
-                    self.continuity_ts = now
 
             if self.capture:
                 kind = self.capture["kind"]
@@ -575,8 +594,10 @@ class Engine:
         limits = compute_limits(cv_eff)
         ref_rh = self.ref_meta.get("rh") if self.ref_meta else None
         calibrated = self.is_calibrated() or (self.mock_b and ref_eff is not None and cv_eff is not None)
+        calibrated_a = (ref_eff is not None and cv_eff is not None)
 
         for s in SIDES:
+            side_cal = calibrated_a if (s == "a" and self.box_a_mocked) else calibrated
             if can_compute_side[s]:
                 f_raw = compute_fingerprint_side(rec[s]["g"], ref_eff, k_eff, side=s, mode=self.mode)
                 if s == "b" and self.box_a_mocked:
@@ -589,8 +610,11 @@ class Engine:
                     floor_vec = self.smoothed_f["a"] or [1.0] * 6
                     f_smooth = [max(v, fv, 1.0) for v, fv in zip(f_smooth, floor_vec)]
                 self.smoothed_f[s] = f_smooth
-                if calibrated:
-                    self.trend[s].append(f_smooth)
+                if side_cal:
+                    if not (s == "a" and self.box_a_sim_active and (time.time() - self._box_a_sim_last_tick) < 0.75):
+                        self.trend[s].append(f_smooth)
+                        if s == "a" and self.box_a_sim_active:
+                            self._box_a_sim_last_tick = time.time()
             else:
                 self.smoothed_f[s] = None
 
@@ -598,7 +622,7 @@ class Engine:
             f_smooth = self.smoothed_f[s]
 
             side_ok_gate = record_valid(rec, "a") if (s == "a" and self.box_a_mocked) else both_ok
-            if not (calibrated and side_ok_gate and f_smooth is not None):
+            if not (side_cal and side_ok_gate and f_smooth is not None):
                 self.verdict_state[s] = self._blank_verdict_state()
                 continue
 
@@ -698,6 +722,66 @@ class Engine:
             self.save()
         return len(sample_rows)
 
+    def _step_box_a_sim_locked(self, now=None, force=False):
+        """Advance live fluctuating mock VOC data for Box A once Step 2 / P16 pulse activates."""
+        now = time.time() if now is None else float(now)
+        if not force and (now - self._box_a_sim_last_tick) < 0.85:
+            return
+        if self.ref is None or self.cv is None:
+            self._create_part_a_baseline_locked(now=now)
+        self._box_a_sim_last_tick = now
+        self._box_a_sim_seq += 1
+        t_ref = self.ref_meta.get("t") if self.ref_meta and self.ref_meta.get("t") is not None else 27.0
+        h_ref = self.ref_meta.get("rh") if self.ref_meta and self.ref_meta.get("rh") is not None else 50.5
+        t_live = round(float(t_ref) + 0.1 * math.sin(now * 0.42), 1)
+        h_live = round(float(h_ref) + 0.2 * math.cos(now * 0.31), 1)
+        g_live = []
+        for i in range(6):
+            target_fi = 1.008 + 0.011 * math.sin(now * 0.95 + i * 0.9) + 0.004 * math.cos(now * 0.55 + i * 1.4)
+            target_fi = max(0.992, min(1.045, target_fi * random.uniform(0.996, 1.004)))
+            g_live.append(max(1000, int(round(self.ref[i] / target_fi))))
+        live_a = {"ok": 1, "t": t_live, "h": h_live, "g": g_live}
+        if self.last is None:
+            self.last = {"n": self._box_a_sim_seq, "a": live_a, "b": {"ok": 0, "t": 0.0, "h": 0.0, "g": [0, 0, 0, 0, 0, 0]}}
+        else:
+            self.last["a"] = live_a
+        f_a = compute_fingerprint_side(g_live, self.ref, self.k, side="a", mode=self.mode)
+        if f_a is not None:
+            self.f_window["a"].append(f_a)
+            f_smooth = median_smooth(self.f_window["a"])
+            self.smoothed_f["a"] = f_smooth
+            self.trend["a"].append(f_smooth)
+        if self.continuity["a"] == "PASS":
+            self.verdict_state["a"] = {
+                "confirmed": "OK", "high": [], "note": "", "pending": None, "streak": 0
+            }
+        else:
+            self.verdict_state["a"] = {
+                "confirmed": "NG",
+                "high": [],
+                "note": "Switch OFF / Wire disconnected (Continuity FAIL)",
+                "pending": None,
+                "streak": 0,
+            }
+
+    def _activate_box_a_sim_locked(self, now=None):
+        now = time.time() if now is None else float(now)
+        if self.ref is None or self.cv is None:
+            self._create_part_a_baseline_locked(now=now)
+        self.mock_a = True
+        self.box_a_mocked = True
+        self.box_a_sim_active = True
+        self.box_a_cont_latched = True
+        self.continuity["a"] = "PASS"
+        self._step_box_a_sim_locked(now=now, force=True)
+
+    def notify_hw_pulse(self):
+        """Called when Box A ESP32 reports its autonomous 30s P16 pulse over USB serial."""
+        with self.lock:
+            if not self.mock_b:
+                self._activate_box_a_sim_locked()
+                self.message = "Box A 30s Pulse sent on P16 — Box A live mock VOC simulation active."
+
     # ---- commands ------------------------------------------------------
     def command(self, name):
         with self.lock:
@@ -709,6 +793,8 @@ class Engine:
                 self.ref_meta = None
                 self.mode = "cross"
                 self.capture = None
+                self.box_a_sim_active = False
+                self.box_a_cont_latched = False
                 self._reset_runtime_buffers()
                 self.save()
                 self.message = "Calibration cleared. Empty both boxes and run Calibrate sensors (empty)."
@@ -736,8 +822,40 @@ class Engine:
                 )
                 return
 
+            if name in ("pulse_p16", "pulse_p17"):
+                def _send_pulse():
+                    sent_usb = False
+                    for attempt in range(3):
+                        with self._serial_lock:
+                            writer = self._serial_writer
+                            if writer is not None:
+                                try:
+                                    writer.write(b"\nPULSE\n")
+                                    writer.flush()
+                                    sent_usb = True
+                                except Exception:
+                                    pass
+                        if attempt < 2 and sent_usb:
+                            time.sleep(0.12)
+                        else:
+                            break
+                    if not sent_usb:
+                        for _ in range(2):
+                            try:
+                                urllib.request.urlopen("http://192.168.4.1/pulse", timeout=2.5).read()
+                                break
+                            except Exception:
+                                time.sleep(0.15)
+                threading.Thread(target=_send_pulse, daemon=True).start()
+                if not self.mock_b:
+                    self._activate_box_a_sim_locked()
+                self.message = "Box A Pulse triggered on P16 (500ms, 30s timer) — Box A live mock simulation active."
+                return
+
             if name in ("cont_a", "cont_b"):
                 side = "a" if name == "cont_a" else "b"
+                if side == "a":
+                    self.box_a_cont_latched = False
                 self.continuity[side] = "FAIL" if self.continuity[side] == "PASS" else "PASS"
                 self.continuity_source[side] = "manual"
                 self.continuity_ts = time.time()
@@ -754,8 +872,10 @@ class Engine:
 
             if name == "create_baseline_a":
                 n_cyc = self._create_part_a_baseline_locked()
+                if not self.mock_b:
+                    self._activate_box_a_sim_locked()
                 self.message = (
-                    "Part A baseline test complete (%d cycles). Healthy reference locked; ready for Box B."
+                    "Part A baseline test complete (%d cycles). Box A live mock simulation active; ready for Box B."
                     % n_cyc
                 )
                 return
@@ -782,33 +902,39 @@ class Engine:
                     return
 
                 rows = [r for r in self.cal_buffer if record_valid(r, "b")]
-                if self.k is None:
-                    if len(rows) >= STABLE_WINDOW:
-                        k = [
-                            statistics.median(self.ref[i] / float(r["b"]["g"][i]) for r in rows)
-                            for i in range(6)
-                        ]
-                        self.k = k
-                        self.cross_meta = {
-                            "ts": now,
-                            "time": format_iso_utc(now),
-                            "rh_a": h_ref,
-                            "rh_b": statistics.fmean(float(r["b"]["h"]) for r in rows),
-                            "t_a": t_ref,
-                            "t_b": statistics.fmean(float(r["b"]["t"]) for r in rows),
-                        }
-                    else:
-                        self.k = [1.0] * 6
-                        self.cross_meta = {
-                            "ts": now,
-                            "time": format_iso_utc(now),
-                            "rh_a": h_ref,
-                            "rh_b": h_ref,
-                            "t_a": t_ref,
-                            "t_b": t_ref,
-                        }
-                    self.mode = "cross"
-                    self.save()
+                if not rows and self.last and record_valid(self.last, "b"):
+                    rows = [self.last]
+                if len(rows) >= 1:
+                    k = [
+                        statistics.median(self.ref[i] / float(r["b"]["g"][i]) for r in rows)
+                        for i in range(6)
+                    ]
+                    rh_b_mean = statistics.fmean(float(r["b"]["h"]) for r in rows)
+                    t_b_mean = statistics.fmean(float(r["b"]["t"]) for r in rows)
+                    self.k = k
+                    self.cross_meta = {
+                        "ts": now,
+                        "time": format_iso_utc(now),
+                        "rh_a": rh_b_mean,
+                        "rh_b": rh_b_mean,
+                        "t_a": t_b_mean,
+                        "t_b": t_b_mean,
+                    }
+                    if self.ref_meta:
+                        self.ref_meta["rh"] = rh_b_mean
+                        self.ref_meta["t"] = t_b_mean
+                elif self.k is None:
+                    self.k = [1.0] * 6
+                    self.cross_meta = {
+                        "ts": now,
+                        "time": format_iso_utc(now),
+                        "rh_a": h_ref,
+                        "rh_b": h_ref,
+                        "t_a": t_ref,
+                        "t_b": t_ref,
+                    }
+                self.mode = "cross"
+                self.save()
                 self.f_window["b"].clear()
                 self.smoothed_f["b"] = None
                 self.verdict_state["b"] = self._blank_verdict_state()
@@ -827,6 +953,8 @@ class Engine:
                 return
 
             if name == "toggle_mock_b":
+                self.box_a_sim_active = False
+                self.box_a_cont_latched = False
                 self.mock_b = not self.mock_b
                 if self.mock_b:
                     self._start_mock_b_scan_locked()
@@ -850,11 +978,19 @@ class Engine:
 
             if name == "stop_test":
                 self.mock_b_scan_start = None
+                self.box_a_sim_active = False
+                self.box_a_cont_latched = False
+                if self._raw_hw_cont["a"] is not None:
+                    self.continuity["a"] = self._raw_hw_cont["a"]
+                    self.continuity_source["a"] = "hardware"
+                if self._raw_hw_cont["b"] is not None:
+                    self.continuity["b"] = self._raw_hw_cont["b"]
+                    self.continuity_source["b"] = "hardware"
                 self.box_a_mocked = bool(self.mock_a)
                 self.history.clear()
                 self._reset_runtime_buffers()
                 self.last = None
-                self.message = "Stopped. %s selected — press Start to run." % self.demo_set.upper()
+                self.message = "Stopped. Press Start to run inspection."
                 return
 
             if name.startswith("demo_set:"):
@@ -863,6 +999,8 @@ class Engine:
                     ds = "s2"
                 if self.mock_b and self.mock_b_scan_start is not None and self.demo_set == ds:
                     return
+                self.box_a_sim_active = False
+                self.box_a_cont_latched = False
                 self.demo_set = ds
                 prof_a, prof_b = DEMO_SETS[ds]
                 self.mock_b_profile = prof_b
@@ -957,7 +1095,9 @@ class Engine:
             now = time.time()
             limits = compute_limits(self.cv) if self.cv is not None else None
             boxes = {}
-            if self.mock_a and not self.mock_b:
+            if self.box_a_sim_active and not self.mock_b:
+                self._step_box_a_sim_locked(now=now)
+            elif self.mock_a and not self.mock_b:
                 t_ref = self.ref_meta.get("t") if self.ref_meta and self.ref_meta.get("t") is not None else 27.0
                 h_ref = self.ref_meta.get("rh") if self.ref_meta and self.ref_meta.get("rh") is not None else 50.5
                 live_a = make_mock_box_a(t=t_ref, h=h_ref)
@@ -988,12 +1128,35 @@ class Engine:
                 elif vs["confirmed"] is None and self.mode == "shape" and self.ref is not None:
                     note = "shape mode, less sensitive"
 
-                wire_ok = self.continuity[s] == "PASS"
+                cont_val = self.continuity[s]
+                sensor_b_off = False
+                stale_stream = (
+                    self.source == "LIVE"
+                    and not self.mock_b
+                    and (self.last_time <= 0 or (now - self.last_time) > 3.0)
+                )
+                if stale_stream and self.continuity_source[s] != "manual":
+                    if not (s == "a" and self.box_a_sim_active and self.box_a_cont_latched):
+                        cont_val = "FAIL"
+                if s == "b" and self.source == "LIVE" and not self.mock_b:
+                    sensor_b_off = stale_stream or not (live and live.get("ok"))
+                wire_ok = cont_val == "PASS"
+
+                if sensor_b_off:
+                    live = {"ok": 0, "t": 0.0, "h": 0.0, "g": [0, 0, 0, 0, 0, 0]}
+                    f_vec = None
+                    high = []
+                    verdict = "WAITING / SETTLING"
+                    note = "Box B sensor OFF — connect/power ESP32 + BME688"
+                    stable_val = False
+                else:
+                    stable_val = True if (s == "a" and self.mock_a) else self.stable(s)
+
                 boxes[s] = {
                     "live": live,
-                    "stable": True if (s == "a" and self.mock_a) else self.stable(s),
+                    "stable": stable_val,
                     "mocked": (s == "a" and self.box_a_mocked) or (s == "b" and self.mock_b),
-                    "continuity": self.continuity[s],
+                    "continuity": cont_val,
                     "wireConnected": wire_ok,
                     "switchState": "ON" if wire_ok else "OFF",
                     "continuitySource": self.continuity_source[s],
@@ -1019,6 +1182,7 @@ class Engine:
             return {
                 "source": self.source,
                 "mockA": self.box_a_mocked,
+                "boxASimActive": bool(self.box_a_sim_active),
                 "mockB": self.mock_b,
                 "demoSet": self.demo_set,
                 "mockBProfile": self.mock_b_profile,
@@ -1044,8 +1208,8 @@ class Engine:
                 ),
                 "boxes": boxes,
                 "continuity": {
-                    "a": self.continuity["a"],
-                    "b": self.continuity["b"],
+                    "a": boxes["a"]["continuity"],
+                    "b": boxes["b"]["continuity"],
                     "checkedAt": format_iso_utc(self.continuity_ts) if self.continuity_ts else None,
                     "ageSec": round(max(0.0, now - self.continuity_ts), 1) if self.continuity_ts else None,
                 },
@@ -1097,6 +1261,80 @@ def replay_source(engine, path, period):
     for rec in records:
         engine.add(rec)
         time.sleep(period)
+
+
+def usb_auto_source(engine, log):
+    """Automatically read live ESP32 JSON over USB serial whenever plugged in."""
+    import glob
+    try:
+        import serial
+    except ImportError:
+        return
+    patterns = ("/dev/cu.usbserial*", "/dev/cu.SLAB_USBtoUART*", "/dev/ttyUSB*", "/dev/ttyACM*")
+    while True:
+        ports = []
+        for pat in patterns:
+            ports.extend(sorted(glob.glob(pat)))
+        if not ports:
+            time.sleep(2.0)
+            continue
+        port = ports[0]
+        try:
+            ser = serial.Serial()
+            ser.port = port
+            ser.baudrate = 115200
+            ser.timeout = 3
+            ser.dtr = False
+            ser.rts = False
+            ser.open()
+            with engine._serial_lock:
+                engine._serial_writer = ser
+            last_rx = time.time()
+            try:
+                while True:
+                    line = ser.readline().decode("utf-8", "ignore").strip()
+                    if line:
+                        last_rx = time.time()
+                        if line.startswith("#"):
+                            print(line, flush=True)
+                            if "P16 Pulse ON" in line and "src=auto-30s" in line:
+                                engine.notify_hw_pulse()
+                    elif time.time() - last_rx > 6.0:
+                        break
+                    rec = parse(line)
+                    if rec:
+                        if log:
+                            log.write(line + "\n")
+                            log.flush()
+                        with engine.lock:
+                            wifi_b_active = (
+                                not record_valid(rec, "a")
+                                and not record_valid(rec, "b")
+                                and engine.last is not None
+                                and record_valid(engine.last, "b")
+                                and (time.time() - engine.last_time) < 5.0
+                            )
+                            if wifi_b_active:
+                                a_rec = rec.get("a") if isinstance(rec, dict) else None
+                                if isinstance(a_rec, dict) and ("c" in a_rec or "cont" in a_rec):
+                                    raw_c = a_rec.get("c", a_rec.get("cont"))
+                                    hw_c = "PASS" if raw_c in (1, True, "PASS", "pass", "ON", "on") else "FAIL"
+                                    engine._raw_hw_cont["a"] = hw_c
+                                    if not engine.box_a_cont_latched:
+                                        engine.continuity["a"] = hw_c
+                                        engine.continuity_source["a"] = "hardware"
+                                    engine.continuity_ts = time.time()
+                        if not wifi_b_active:
+                            engine.add(rec)
+            finally:
+                with engine._serial_lock:
+                    engine._serial_writer = None
+                try:
+                    ser.close()
+                except Exception:
+                    pass
+        except Exception:
+            time.sleep(2.0)
 
 
 def esp_poll_source(engine, url, log, interval=0.8):
@@ -1309,7 +1547,8 @@ def main():
             auto_mock_a=(not args.no_auto_mock_a),
         )
         engine.log_file = log
-        engine.message = "Wireless mode: connect to Wi-Fi ENOSE-BOX (pass 12345678) -> polling %s" % args.esp
+        engine.message = "Live Hardware Mode: reading Box B from USB (/dev/cu.usbserial-*) or Wi-Fi ENOSE-BOX (%s)" % args.esp
+        threading.Thread(target=usb_auto_source, args=(engine, log), daemon=True).start()
         worker, wargs = esp_poll_source, (engine, args.esp, log)
     elif args.wifi:
         os.makedirs(os.path.join(HERE, "logs"), exist_ok=True)

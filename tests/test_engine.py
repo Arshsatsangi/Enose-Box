@@ -569,6 +569,65 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(st_stop["boxes"]["a"]["verdict"], "WAITING / SETTLING")
         self.assertEqual(st_stop["boxes"]["b"]["verdict"], "WAITING / SETTLING")
 
+    def test_live_box_b_sensor_off_hides_stale_readings(self):
+        eng = dashboard.Engine(None, "LIVE", calib_cycles=10, mock_a=True, auto_mock_a=True)
+        dead_a = {"ok": 0, "t": 0.0, "h": 0.0, "g": [0, 0, 0, 0, 0, 0]}
+        clean_b = [142000, 108000, 78000, 56000, 42000, 32500]
+        for i in range(6):
+            eng.add({"n": i, "a": dict(dead_a), "b": {"ok": 1, "t": 26.0, "h": 58.0, "c": 1, "g": list(clean_b)}})
+        eng.command("create_baseline_a")
+        eng.command("calibrate_b_to_baseline")
+        st_on = eng.state()
+        self.assertEqual(st_on["boxes"]["b"]["live"]["ok"], 1)
+        self.assertIsNotNone(st_on["boxes"]["b"]["f"])
+
+        # Sensor turns OFF (ok=0) -> Box B must not show stale readings
+        eng.add({"n": 7, "a": dict(dead_a), "b": {"ok": 0, "t": 0.0, "h": 0.0, "c": 1, "g": [0, 0, 0, 0, 0, 0]}})
+        st_off = eng.state()
+        self.assertEqual(st_off["boxes"]["b"]["live"]["ok"], 0)
+        self.assertIsNone(st_off["boxes"]["b"]["f"])
+        self.assertEqual(st_off["boxes"]["b"]["verdict"], "WAITING / SETTLING")
+        # Hardware continuity c=1 remains PASS while ESP is connected & live
+        self.assertEqual(st_off["boxes"]["b"]["continuity"], "PASS")
+
+    def test_disconnected_esp_shows_continuity_fail_both_boxes(self):
+        eng = dashboard.Engine(None, "LIVE", calib_cycles=10, mock_a=True, auto_mock_a=True)
+        st = eng.state()
+        self.assertEqual(st["boxes"]["a"]["continuity"], "FAIL")
+        self.assertEqual(st["boxes"]["b"]["continuity"], "FAIL")
+        self.assertEqual(st["continuity"]["a"], "FAIL")
+        self.assertEqual(st["continuity"]["b"], "FAIL")
+
+    def test_box_a_mock_simulates_continuously_after_baseline_and_p16_pulse_until_stop(self):
+        eng = dashboard.Engine(None, "LIVE", calib_cycles=10, mock_a=False, auto_mock_a=True)
+        dead = {"ok": 0, "t": 0.0, "h": 0.0, "c": 1, "g": [0, 0, 0, 0, 0, 0]}
+        eng.add({"n": 1, "a": dict(dead), "b": dict(dead)})
+        eng.command("create_baseline_a")
+        st1 = eng.state()
+        self.assertTrue(st1["boxASimActive"])
+        self.assertEqual(st1["boxes"]["a"]["verdict"], "OK")
+        self.assertEqual(st1["boxes"]["a"]["continuity"], "PASS")
+        self.assertIsNotNone(st1["boxes"]["a"]["f"])
+        self.assertEqual(st1["boxes"]["b"]["verdict"], "WAITING / SETTLING")
+
+        # 30s P16 pulse fires and shuts off Box A external continuity tester (c drops to 0)
+        eng.notify_hw_pulse()
+        dead_off = {"ok": 0, "t": 0.0, "h": 0.0, "c": 0, "g": [0, 0, 0, 0, 0, 0]}
+        eng.add({"n": 2, "a": dict(dead_off), "b": dict(dead_off)})
+        with eng.lock:
+            eng._step_box_a_sim_locked(now=9999.0, force=True)
+        st2 = eng.state()
+        self.assertTrue(st2["boxASimActive"])
+        self.assertEqual(st2["boxes"]["a"]["continuity"], "PASS")
+        self.assertEqual(st2["boxes"]["a"]["verdict"], "OK")
+        self.assertGreaterEqual(len(st2["trend"]["a"]), 2)
+
+        # Clicking Stop unlatches Box A continuity back to live hardware (c=0 -> FAIL)
+        eng.command("stop_test")
+        st_stop = eng.state()
+        self.assertFalse(st_stop["boxASimActive"])
+        self.assertEqual(st_stop["boxes"]["a"]["continuity"], "FAIL")
+
 
 if __name__ == "__main__":
     unittest.main()
