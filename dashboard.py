@@ -771,8 +771,8 @@ class Engine:
         self.mock_a = True
         self.box_a_mocked = True
         self.box_a_sim_active = True
-        self.box_a_cont_latched = True
-        self.continuity["a"] = "PASS"
+        # Box A continuity stays REAL hardware (no latch); only Box A gas data is mocked
+        self.box_a_cont_latched = False
         self._step_box_a_sim_locked(now=now, force=True)
 
     def notify_hw_pulse(self):

@@ -618,8 +618,9 @@ class TestEngine(unittest.TestCase):
             eng._step_box_a_sim_locked(now=9999.0, force=True)
         st2 = eng.state()
         self.assertTrue(st2["boxASimActive"])
-        self.assertEqual(st2["boxes"]["a"]["continuity"], "PASS")
-        self.assertEqual(st2["boxes"]["a"]["verdict"], "OK")
+        # Box A continuity follows REAL hardware (c=0 -> FAIL) while gas data stays mocked
+        self.assertEqual(st2["boxes"]["a"]["continuity"], "FAIL")
+        self.assertIsNotNone(st2["boxes"]["a"]["f"])
         self.assertGreaterEqual(len(st2["trend"]["a"]), 2)
 
         # Clicking Stop unlatches Box A continuity back to live hardware (c=0 -> FAIL)

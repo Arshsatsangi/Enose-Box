@@ -739,7 +739,7 @@ button:focus-visible,select:focus-visible{
   border:2px solid var(--line);
   background:rgba(255,255,255,0.22);
   min-width:0;
-  min-height:clamp(310px,43vh,400px);
+  min-height:clamp(540px,74vh,760px);
 }
 .half-panel.half-a{
   border-color:var(--a);
@@ -788,13 +788,13 @@ button:focus-visible,select:focus-visible{
 .half-panel.neutral .elec-pass:not(.fail){border-color:var(--line);color:var(--ink)}
 .half-body{
   display:grid;
-  grid-template-columns:0.74fr 1.26fr;
+  grid-template-columns:minmax(248px,0.72fr) 1.28fr;
   gap:8px;
   flex:1;
   align-items:stretch;
 }
 .half-body.mirror{
-  grid-template-columns:1.26fr 0.74fr;
+  grid-template-columns:1.28fr minmax(248px,0.72fr);
 }
 @media(max-width:720px){
   .half-body,.half-body.mirror{grid-template-columns:1fr}
@@ -975,10 +975,10 @@ body.flat-2d .radar-3d-tilt{
   background:linear-gradient(90deg,transparent,var(--b),transparent);
   background-size:200% 100%;
 }
-#radar-a,#radar-b{width:100%;max-width:405px;max-height:clamp(275px,38.5vh,340px);margin:0 auto}
+#radar-a,#radar-b{width:100%;height:100%;max-width:none;max-height:none;margin:0 auto}
 .small-radar-card{display:flex;flex-direction:column;justify-content:space-between}
-.small-radar-card .radar-3d-stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
-.small-radar-card .radar-3d-tilt{width:100%;display:flex;justify-content:center;align-items:center}
+.small-radar-card .radar-3d-stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+.small-radar-card .radar-3d-tilt{width:100%;height:100%;display:flex;justify-content:center;align-items:center}
 .trend-card{display:flex;flex-direction:column}
 .trend-stage{flex:1;display:flex;align-items:stretch;perspective:900px}
 #trend-svg{width:100%;height:clamp(120px,16.5vh,158px)}
@@ -997,7 +997,9 @@ body.flat-2d .radar-3d-tilt{
 .small-radar-card h3{margin:0 0 1px;font-family:var(--font-head);font-size:12px;font-weight:800}
 
 /* Verdict cards */
-.verdict-card{transition:border-color 280ms ease,box-shadow 280ms ease,transform 280ms ease}
+.verdict-card{min-width:0;overflow:hidden;transition:border-color 280ms ease,box-shadow 280ms ease,transform 280ms ease}
+.verdict-card .card-head{gap:4px;flex-wrap:nowrap}
+.verdict-card .card-head h2{white-space:nowrap;font-size:13.5px}
 .verdict-card.is-ng{
   animation:ngCardGlow 2.4s ease-in-out infinite;
 }
@@ -1034,11 +1036,12 @@ tr.hi.ng-row-anim td{
 }
 .verdict-big{
   font-family:var(--font-head);
-  font-size:clamp(16px,1.35vw,22px);
+  font-size:clamp(14px,1.2vw,18.5px);
   font-weight:900;
-  line-height:1.05;
+  line-height:1.08;
   margin:3px 0;
   letter-spacing:-0.02em;
+  overflow-wrap:anywhere;
 }
 .elec-pass{
   display:inline-flex;
@@ -1069,11 +1072,11 @@ tr.hi.ng-row-anim td{
 table{
   width:100%;
   border-collapse:collapse;
-  font-size:11.5px;
+  font-size:11px;
   margin-top:6px;
   font-variant-numeric:tabular-nums;
 }
-td,th{padding:4px 4px;text-align:right;border-bottom:1px solid var(--line)}
+td,th{padding:3.5px 3px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 td:first-child,th:first-child{text-align:left;font-weight:700}
 th{color:var(--dim);font-size:9.5px;text-transform:uppercase;letter-spacing:0.04em}
 tr.hi td{color:var(--bad);font-weight:800;background:rgba(255,107,94,0.12)}
@@ -1470,6 +1473,12 @@ footer{
     <button type="button" class="soft" data-cmd="cont_a" id="btn-cont-a">Box A Switch: ON</button>
     <button type="button" class="soft" data-cmd="cont_b" id="btn-cont-b">Box B Switch: ON</button>
     <button type="button" class="soft" data-cmd="pulse_p16" id="btn-pulse-p16">Box A Pulse (P16)</button>
+    <span class="controls-sep" aria-hidden="true"></span>
+    <button type="button" class="soft" data-cmd="toggle_mock_b" id="btn-mock-b">Demo Mock: OFF (Stall)</button>
+    <button type="button" class="soft" data-cmd="demo_set:s1" id="btn-set-s1">S1 (A:OK / B:OK)</button>
+    <button type="button" class="soft" data-cmd="demo_set:s2" id="btn-set-s2">S2 (A:OK / B:NG)</button>
+    <button type="button" class="soft" data-cmd="demo_set:s3" id="btn-set-s3">S3 (A:NG / B:OK)</button>
+    <button type="button" class="soft" data-cmd="demo_set:s4" id="btn-set-s4">S4 (A:NG / B:NG)</button>
     <button type="button" class="soft" data-cmd="toggle_mock_a" id="btn-mock-a" style="display:none" aria-hidden="true">Box A: Baseline Reference</button>
     <button type="button" class="soft" data-cmd="simng" id="btn-simng" style="display:none">Sim: toggle NG</button>
   </div>
@@ -1493,7 +1502,7 @@ footer{
     <div class="seq-steps">
       <div class="seq-step" id="seq-step-1"><span>1. Continuity Check</span><span id="seq-tag-1">Ready</span></div>
       <div class="seq-step" id="seq-step-2"><span>2. Part A Baseline</span><span id="seq-tag-2">Wait</span></div>
-      <div class="seq-step" id="seq-step-3"><span>3. Box B Cal &amp; Scan</span><span id="seq-tag-3">Wait</span></div>
+      <div class="seq-step" id="seq-step-3" style="display:none" aria-hidden="true"><span>3. Box B Cal &amp; Scan</span><span id="seq-tag-3">Wait</span></div>
     </div>
     <button type="button" class="start-btn" id="btn-start-seq">&#9654; Start Test</button>
   </div>
@@ -1587,8 +1596,8 @@ footer{
   </section>
 </main>
 
-<!-- STANDALONE BOTTOM CENTER: LIVE DEVIATION TREND -->
-<section class="trend-center-wrap" aria-label="Live Deviation Trend">
+<!-- STANDALONE BOTTOM CENTER: LIVE DEVIATION TREND (hidden) -->
+<section class="trend-center-wrap" aria-label="Live Deviation Trend" style="display:none" aria-hidden="true">
   <article class="card trend-card">
     <div class="card-head">
       <h2>Live Deviation Trend (120 Cycles)</h2>
@@ -2056,8 +2065,8 @@ function renderRadarsOnly(s) {
   const radarColB = s.boxes.b.verdict === 'WAITING / SETTLING' ? neutralCol : (s.boxes.b.verdict === 'OK' ? aCol : bCol);
 
   drawRadar($('radar-a'), {
-    cx: 200, cy: 160, r: 122,
-    labelOffset: 20,
+    cx: 200, cy: 160, r: 130,
+    labelOffset: 17,
     fontSize: 12.5,
     depthX: 4.5,
     depthY: 12,
@@ -2066,8 +2075,8 @@ function renderRadarsOnly(s) {
     series: [{ vals: fA, limits: s.boxes.a.limits, high: s.boxes.a.high, color: radarColA }]
   });
   drawRadar($('radar-b'), {
-    cx: 200, cy: 160, r: 122,
-    labelOffset: 20,
+    cx: 200, cy: 160, r: 130,
+    labelOffset: 17,
     fontSize: 12.5,
     depthX: 4.5,
     depthY: 12,
@@ -2402,22 +2411,18 @@ function applyStartupHold(raw) {
       trend: { a: [], b: [] }
     };
   }
-  // Box A simulation is active (Step 2 Locked / 30s P16 Pulse sent), while Box B sensor is still OFF or calibrating
+  // Box A & Box B run together: until Box B real sensor is ON, hold BOTH boxes (real continuity still shown)
   if (boxASimActive && (!inspectionStarted || (raw.source === 'LIVE' && !raw.mockB && !sensorBOn))) {
-    const waitA = now < boxAWaitUntil && raw.boxes.a.continuity !== 'FAIL';
     const bMsg = seqRunning
       ? 'Step 3: Checking Box B BME688 sensor...'
-      : 'Box B sensor OFF \u2014 power ESP32 & check P21/P22.';
+      : 'Waiting for Box B sensor \u2014 Box A & Box B start together.';
     return {
       ...raw,
       boxes: {
-        a: waitA ? { ...raw.boxes.a, stable: false, verdict: 'WAITING / SETTLING', note: 'Settling Part A healthy baseline...' } : raw.boxes.a,
-        b: { ...holdBoxSnapshot(raw.boxes.b, bMsg), continuity: 'PASS' }
+        a: holdBoxSnapshot(raw.boxes.a, 'Waiting for Box B \u2014 Box A & Box B start together.'),
+        b: holdBoxSnapshot(raw.boxes.b, bMsg)
       },
-      trend: {
-        a: (raw.trend && raw.trend.a) ? raw.trend.a : [],
-        b: []
-      }
+      trend: { a: [], b: [] }
     };
   }
   if (raw.source === 'LIVE' && !raw.mockB && !sensorBOn) {
